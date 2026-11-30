@@ -489,8 +489,8 @@ namespace FoodPop
             return icons != null ? icons.GetIcon(slot.food.foodType, FoodState.Raw) : null;
         }
 
-        // EN: Flies the reserved raw portion from its current sprite pose to the chef, prepares it, then returns it to the same moving plate. The progress ring covers both flights, chopping and the prepared poof; pause and arrival identity protect the job.
-        // VI: Bay phần thô đã giữ từ vị trí và scale sprite hiện tại tới đầu bếp, sơ chế rồi trả về đúng đĩa đang chạy. Vòng tiến độ tính hai lượt bay, chặt và poof; trạng thái dừng và mã lượt đáp bảo vệ công việc.
+        // EN: Flies the reserved raw portion from its current sprite pose to the chef, prepares it, then returns it to the same moving plate with the landing sound. The progress ring covers both flights, chopping and the prepared poof; pause and arrival identity protect the job.
+        // VI: Bay phần thô đã giữ từ vị trí và scale sprite hiện tại tới đầu bếp, sơ chế rồi trả về đúng đĩa đang chạy kèm tiếng chạm. Vòng tiến độ tính hai lượt bay, chặt và poof; trạng thái dừng và mã lượt đáp bảo vệ công việc.
         private IEnumerator PrepareFood(Vector3 plateScale)
         {
             SpriteRenderer flyer = cuttingFood;
@@ -514,6 +514,8 @@ namespace FoodPop
             if (!OwnsPreparationPlate()) { FinishPreparation(); yield break; }
             ConveyorSlot slot = preparingSlot;
             yield return Hop(flyer.transform, GetCuttingPosition, () => slot != null ? slot.LandingPosition : flyer.transform.position, cutScale, slot.LandingScale, dropDuration);
+            if (OwnsPreparationPlate())
+                IngameSoundManager.Instance?.PlayFoodLand();
             FinishPreparation();
         }
 
@@ -626,11 +628,14 @@ namespace FoodPop
                 ChefAnims.SetPreparing(chopping, directServe != null ? directServe.Ingredient : preparingFood != null ? preparingFood.foodType : FoodType.None);
         }
 
-        // EN: Share chopping motion, sound and debris between valid belt and direct jobs, respecting booster pause.
-        // VI: Dùng chung nhịp chặt, âm thanh và vụn cho lượt băng/đi thẳng hợp lệ, tuân theo booster pause.
+        // EN: Share chopping motion, sound and debris between valid belt and direct jobs, respecting booster pause; foods with chopSoundTimes sound at those times instead of on every chop.
+        // VI: Dùng chung nhịp chặt, âm thanh và vụn cho lượt băng/đi thẳng hợp lệ, tuân theo booster pause; món có chopSoundTimes phát tiếng tại các thời điểm đó thay vì mỗi nhát.
         private IEnumerator PlayChops(float duration, FoodType type, SpriteRenderer foodSprite, Vector3 restScale)
         {
             ParticleEffect debris = GetDebris(type);
+            FoodIconConfig icons = IngameConfig.Instance.FoodIcons;
+            float[] soundTimes = icons != null ? icons.GetChopSoundTimes(type) : null;
+            int nextSound = 0;
             float elapsed = 0f;
             float nextChop = 0f;
             float lastChop = 0f;
@@ -643,9 +648,15 @@ namespace FoodPop
                 }
                 if (!HasPreparationTarget())
                     yield break;
-                if (elapsed >= nextChop)
+                if (soundTimes != null && nextSound < soundTimes.Length && elapsed >= soundTimes[nextSound])
                 {
                     IngameSoundManager.Instance?.PlayChop(type);
+                    nextSound++;
+                }
+                if (elapsed >= nextChop)
+                {
+                    if (soundTimes == null)
+                        IngameSoundManager.Instance?.PlayChop(type);
                     EmitDebris(debris, foodSprite);
                     lastChop = nextChop;
                     nextChop += Config.preparation.chopInterval;
@@ -658,13 +669,12 @@ namespace FoodPop
             ApplyChopPunch(foodSprite.transform, restScale, float.MaxValue);
         }
 
-        // EN: Shows the prepared sprite with a chime, the prepared particle effect and a pop, suspending animation during booster pause; the pop time counts toward the plate's progress ring.
-        // VI: Hiện ảnh đã sơ chế kèm tiếng ting, hiệu ứng particle sơ chế xong và nhịp nảy, tạm ngừng hiệu ứng khi booster dừng; thời gian nảy được tính vào vòng tiến độ trên đĩa.
+        // EN: Shows the prepared sprite with the prepared particle effect and a pop, suspending animation during booster pause; the pop time counts toward the plate's progress ring.
+        // VI: Hiện ảnh đã sơ chế kèm hiệu ứng particle sơ chế xong và nhịp nảy, tạm ngừng hiệu ứng khi booster dừng; thời gian nảy được tính vào vòng tiến độ trên đĩa.
         private IEnumerator PlayPreparedPoof(SpriteRenderer flyer, Sprite preparedSprite, Vector3 restScale)
         {
             flyer.sprite = preparedSprite;
             flyer.enabled = true;
-            IngameSoundManager.Instance?.PlayPrepared();
             PlayPreparedEffect(flyer);
             float time = 0f;
             while (time < PreparedPoofDuration)

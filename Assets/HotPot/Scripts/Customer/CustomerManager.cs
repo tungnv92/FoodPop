@@ -36,6 +36,8 @@ namespace FoodPop
         }
 
         private const string ShipperPortraitName = "char_13";
+        // Head height of the portrait, as a fraction of its half height / Độ cao đầu khách theo tỉ lệ nửa chiều cao ảnh.
+        private const float HappyEffectHeight = 0.6f;
 
         // EN: Returns the scene singleton, resolving it once when Awake has not run yet.
         // VI: Trả về singleton trong scene, tìm một lần nếu Awake chưa chạy.
@@ -95,7 +97,7 @@ namespace FoodPop
         [SerializeField] private bool OnlyServeOneShipper = true;
         [Tooltip("Mẫu khách chờ đặt sẵn trong scene (ẩn), gồm sprite và spine con; nhân bản cho khách trong hàng chờ và khách đang bước lên quầy.")]
         [SerializeField] private SpriteRenderer waitingFigureTemplate;
-        [Tooltip("Spine theo từng ảnh khách: khách Normal được ảnh nào thì hiện spine của nhân vật đó; ảnh không có trong danh sách thì hiện ảnh tĩnh.")]
+        [Tooltip("Spine theo từng ảnh khách: khách Normal và Shipper được ảnh nào thì hiện spine của nhân vật đó; ảnh không có trong danh sách thì hiện ảnh tĩnh.")]
         [SerializeField] private PortraitSpine[] portraitSpines = new PortraitSpine[0];
 
         [Header("Phục vụ")]
@@ -103,8 +105,6 @@ namespace FoodPop
         [SerializeField, Min(0f)] private float serveDelayAfterLanding = 0.2f;
 
         private static CustomerManager instance;
-
-        private PraiseText praiseText;
 
         private long arrivalCounter;
         private List<CustomerOrder> customerQueue = new List<CustomerOrder>();
@@ -187,7 +187,6 @@ namespace FoodPop
         {
             if (config == null) return;
             StopAllCoroutines();
-            praiseText?.HideAll();
             customerQueue = config.GetCustomerQueue();
             nextCustomer = 0;
             completedCustomers = 0;
@@ -791,8 +790,8 @@ namespace FoodPop
                 bar.Hide();
         }
 
-        // EN: Counts the customer as served (the last one sets AllServed at once), waits for the happy animation and configured departure delays, starts the walk-out (a customer without a figure counts as gone at once), then after nextCustomerDelay advances the queue so the next customer walks up while the previous one is still leaving.
-        // VI: Tính khách là đã phục vụ (khách cuối bật AllServed ngay), chờ animation vui hoàn tất và các thời gian trễ rời quầy, bắt đầu đi ra (khách không có hình được tính là đã đi ngay), sau nextCustomerDelay thì chuyển hàng để khách mới bước lên trong lúc khách cũ vẫn đang đi.
+        // EN: Counts the customer as served (the last one sets AllServed at once), plays the star burst and happy sound, waits for the happy animation and configured departure delays, starts the walk-out (a customer without a figure counts as gone at once), then after nextCustomerDelay advances the queue so the next customer walks up while the previous one is still leaving.
+        // VI: Tính khách là đã phục vụ (khách cuối bật AllServed ngay), phát nổ sao và tiếng vui, chờ animation vui hoàn tất và các thời gian trễ rời quầy, bắt đầu đi ra (khách không có hình được tính là đã đi ngay), sau nextCustomerDelay thì chuyển hàng để khách mới bước lên trong lúc khách cũ vẫn đang đi.
         private IEnumerator FinishCustomer(Lane lane)
         {
             bool isLast = ++servedCustomers >= customerQueue.Count;
@@ -806,7 +805,7 @@ namespace FoodPop
             CustomerSpine spine = lane.customer != null ? ShowSpine(lane.customer.Portrait, lane.customerNumber) : null;
             Spine.TrackEntry happy = spine?.Play(Config.customers.happyAnimation, false);
             var happyComplete = happy != null ? new Spine.Unity.WaitForSpineAnimationComplete(happy) : null;
-            PlayPraise(lane.customer);
+            PlayHappyEffect(lane.customer);
             IngameSoundManager.Instance?.PlayCustomerHappy();
             if (Config.customers.leaveDelay > 0f)
                 yield return new WaitForSeconds(Config.customers.leaveDelay);
@@ -839,8 +838,8 @@ namespace FoodPop
                 FillIdleLanes();
         }
 
-        // EN: Hands the served customer to a dedicated leaving figure (walking spine for Normal customers, same sorting as the counter) so the counter view is free for the next customer, then walks it slideDistance at walkSpeed; the customer counts as gone as soon as its figure leaves the camera view, or at the end of the walk at the latest.
-        // VI: Chuyển khách vừa phục vụ sang một hình rời quầy riêng (spine đi bộ với khách Normal, cùng thứ tự vẽ với khách ở quầy) để view quầy rảnh cho khách mới, rồi cho hình đó đi một đoạn slideDistance với tốc độ walkSpeed; khách được tính là đã đi ngay khi hình ra khỏi khung camera, muộn nhất là khi đi hết quãng.
+        // EN: Hands the served customer to a dedicated leaving figure (walking spine for Normal and Shipper customers, same sorting as the counter) so the counter view is free for the next customer, then walks it slideDistance at walkSpeed; the customer counts as gone as soon as its figure leaves the camera view, or at the end of the walk at the latest.
+        // VI: Chuyển khách vừa phục vụ sang một hình rời quầy riêng (spine đi bộ với khách Normal và Shipper, cùng thứ tự vẽ với khách ở quầy) để view quầy rảnh cho khách mới, rồi cho hình đó đi một đoạn slideDistance với tốc độ walkSpeed; khách được tính là đã đi ngay khi hình ra khỏi khung camera, muộn nhất là khi đi hết quãng.
         private IEnumerator WalkOut(Lane lane)
         {
             SpriteRenderer portrait = lane.customer.Portrait;
@@ -1028,18 +1027,15 @@ namespace FoodPop
             }
         }
 
-        // EN: Pops a random praise word ("Delicious!"...) above the customer, at the praise anchor.
-        // VI: Bắn một chữ khen ngẫu nhiên ("Delicious!"...) phía trên khách, tại điểm neo chữ khen của khách.
-        private void PlayPraise(CustomerView customer)
+        // EN: Plays the star burst around the head of a fully served customer; purely visual, above the customer.
+        // VI: Phát hiệu ứng nổ sao quanh đầu khách vừa nhận đủ món; chỉ là hình ảnh, vẽ trên khách.
+        private void PlayHappyEffect(CustomerView customer)
         {
-            if (customer == null)
+            SpriteRenderer portrait = customer != null ? customer.Portrait : null;
+            if (portrait == null)
                 return;
-            if (praiseText == null)
-                praiseText = new PraiseText(transform);
-            SpriteRenderer portrait = customer.Portrait;
-            int sortingLayer = portrait != null ? portrait.sortingLayerID : 0;
-            int sortingOrder = (portrait != null ? portrait.sortingOrder : 0) + Config.ingredientFlight.serveSortingBoost + 5;
-            StartCoroutine(praiseText.Play(Config.praiseText, customer.PraisePosition, sortingLayer, sortingOrder));
+            Vector3 head = portrait.bounds.center + Vector3.up * (portrait.bounds.extents.y * HappyEffectHeight);
+            OneShotEffects.PlayParticle(Config.customers.happyEffect, head, portrait.sortingLayerID, portrait.sortingOrder + Config.ingredientFlight.serveSortingBoost + 4);
         }
 
         // EN: Seats waiting customers at lanes that were left empty (e.g. blocked while a Shipper was served alone).
@@ -1051,8 +1047,8 @@ namespace FoodPop
                     StartCoroutine(StepAndBring(other));
         }
 
-        // EN: Animates a dedicated portrait (a walking spine for Normal customers) from the shared queue to this seat at walkSpeed without sharing walkers; it sorts just behind the counter customers so it walks behind anyone already standing at a counter.
-        // VI: Đưa hình khách riêng (spine đi bộ với khách Normal) từ hàng chung tới chỗ này với tốc độ walkSpeed, không dùng chung hình đang di chuyển; hình này vẽ ngay sau khách ở quầy nên đi phía sau người đang đứng ở quầy.
+        // EN: Animates a dedicated portrait (a walking spine for Normal and Shipper customers) from the shared queue to this seat at walkSpeed without sharing walkers; it sorts just behind the counter customers so it walks behind anyone already standing at a counter.
+        // VI: Đưa hình khách riêng (spine đi bộ với khách Normal và Shipper) từ hàng chung tới chỗ này với tốc độ walkSpeed, không dùng chung hình đang di chuyển; hình này vẽ ngay sau khách ở quầy nên đi phía sau người đang đứng ở quầy.
         private IEnumerator StepQueueForward(Lane lane)
         {
             SpriteRenderer active = lane.customer != null ? lane.customer.Portrait : null;
@@ -1093,16 +1089,16 @@ namespace FoodPop
             walker.gameObject.SetActive(false);
         }
 
-        // EN: Shows the spine body authored under this portrait renderer, switched to the character of that customer's portrait, when the customer at the queue index is Normal and the portrait has a spine; otherwise (or with no authored spine) shows the plain sprite and returns null.
-        // VI: Hiện thân spine đặt sẵn dưới renderer ảnh này, đổi sang nhân vật của ảnh khách đó, khi khách tại vị trí hàng là Normal và ảnh có spine; ngược lại (hoặc không có spine đặt sẵn) hiện ảnh tĩnh và trả về null.
+        // EN: Shows the spine body authored under this portrait renderer, switched to the character of that customer's portrait, when the customer at the queue index is Normal or Shipper and the portrait has a spine; otherwise (or with no authored spine) shows the plain sprite and returns null.
+        // VI: Hiện thân spine đặt sẵn dưới renderer ảnh này, đổi sang nhân vật của ảnh khách đó, khi khách tại vị trí hàng là Normal hoặc Shipper và ảnh có spine; ngược lại (hoặc không có spine đặt sẵn) hiện ảnh tĩnh và trả về null.
         private CustomerSpine ShowSpine(SpriteRenderer host, int index)
         {
             CustomerSpine spine = FindSpine(host);
             if (spine == null)
                 return null;
-            bool normal = index >= 0 && index < customerQueue.Count &&
-                          customerQueue[index] != null && customerQueue[index].customerType == CustomerType.Normal;
-            SkeletonDataAsset data = normal ? FindPortraitSpine(GetPortrait(waitingLane, index)) : null;
+            CustomerOrder order = index >= 0 && index < customerQueue.Count ? customerQueue[index] : null;
+            bool animated = order != null && (order.customerType == CustomerType.Normal || IsShipper(order));
+            SkeletonDataAsset data = animated ? FindPortraitSpine(GetPortrait(waitingLane, index)) : null;
             if (data == null)
             {
                 spine.Show(false);
@@ -1161,10 +1157,7 @@ namespace FoodPop
                 return;
             lane.dishes[dish].assembled = true;
             if (!IsOrderAssembled(lane))
-            {
-                IngameSoundManager.Instance?.PlayPrepared();
                 return;
-            }
             HasCompletedOrder = true;
             StartCoroutine(FinishCustomer(lane));
         }

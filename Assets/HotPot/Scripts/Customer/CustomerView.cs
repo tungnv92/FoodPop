@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace FoodPop
 {
@@ -8,14 +7,30 @@ namespace FoodPop
     [DisallowMultipleComponent]
     public class CustomerView : MonoBehaviour
     {
+        // EN: Exposes the active customer's classification without changing serving behavior.
+        // VI: Cho biết phân loại khách hiện tại, không thay đổi hành vi phục vụ.
+        public CustomerType Type => currentType;
+
+        // EN: Sorting of the portrait, so effects can be drawn just above it.
+        // VI: Thứ tự vẽ của ảnh khách, để hiệu ứng vẽ ngay phía trên.
+        public SpriteRenderer Portrait => portrait;
+
+        // EN: The lane's own counter position (without any seat offset).
+        // VI: Vị trí quầy gốc của làn (chưa cộng độ lệch chỗ đứng).
+        public Vector3 HomePosition { get { CaptureHome(); return customerHome; } }
+
+        // EN: The order card this customer slides with (null when the card is not linked).
+        // VI: Thẻ order trượt cùng khách này (null nếu chưa liên kết).
+        public Transform OrderCard => orderCard;
+
+        // EN: Horizontal distance from the transform to the portrait's visual centre.
+        // VI: Khoảng cách ngang từ transform tới tâm hình của ảnh khách.
+        public float PortraitCenterOffsetX => portrait != null && portrait.sprite != null ? portrait.bounds.center.x - transform.position.x : 0f;
+
         [Tooltip("Renderer ảnh khách.")]
         [SerializeField] private SpriteRenderer portrait;
         [Tooltip("Thẻ order đi cùng khách (trượt vào/ra cùng khách).")]
         [SerializeField] private Transform orderCard;
-        [Tooltip("Điểm hiện chữ khen khi khách nhận đủ món; để trống dùng tâm ảnh khách.")]
-        [FormerlySerializedAs("heartAnchor")]
-        [SerializeField] private Transform praiseAnchor;
-
         [Tooltip("Loại khách đang được phục vụ, nhận từ cấu hình level khi vào quầy.")]
         [SerializeField] private CustomerType currentType;
 
@@ -32,23 +47,6 @@ namespace FoodPop
             CaptureHome();
         }
 
-        // EN: Exposes the active customer's classification without changing serving behavior.
-        // VI: Cho biết phân loại khách hiện tại, không thay đổi hành vi phục vụ.
-        public CustomerType Type => currentType;
-
-        // EN: World position for the praise text (the anchor, or the portrait's centre).
-        // VI: Vị trí world để hiện chữ khen (anchor, hoặc tâm ảnh khách).
-        public Vector3 PraisePosition => praiseAnchor != null ? praiseAnchor.position :
-            portrait != null ? portrait.bounds.center : transform.position;
-
-        // EN: Sorting of the portrait, so effects can be drawn just above it.
-        // VI: Thứ tự vẽ của ảnh khách, để hiệu ứng vẽ ngay phía trên.
-        public SpriteRenderer Portrait => portrait;
-
-        // EN: The lane's own counter position (without any seat offset).
-        // VI: Vị trí quầy gốc của làn (chưa cộng độ lệch chỗ đứng).
-        public Vector3 HomePosition { get { CaptureHome(); return customerHome; } }
-
         // EN: Shifts where this customer stands at the counter (e.g. a Shipper standing in the middle); 0 = the lane's own spot.
         // VI: Dịch chỗ khách đứng tại quầy (vd. Shipper đứng giữa); thẻ order vẫn ở chỗ gốc của làn để không che khách; 0 = chỗ gốc của làn.
         public void SetSeatOffset(float offsetX, float cardOffsetX = 0f)
@@ -57,14 +55,6 @@ namespace FoodPop
             seatOffsetX = offsetX;
             cardSeatOffsetX = cardOffsetX;
         }
-
-        // EN: The order card this customer slides with (null when the card is not linked).
-        // VI: Thẻ order trượt cùng khách này (null nếu chưa liên kết).
-        public Transform OrderCard => orderCard;
-
-        // EN: Horizontal distance from the transform to the portrait's visual centre.
-        // VI: Khoảng cách ngang từ transform tới tâm hình của ảnh khách.
-        public float PortraitCenterOffsetX => portrait != null && portrait.sprite != null ? portrait.bounds.center.x - transform.position.x : 0f;
 
         // EN: Applies the configured type, defaulting invalid old values to Normal.
         // VI: Gán loại khách, dùng Normal nếu dữ liệu cũ không hợp lệ.

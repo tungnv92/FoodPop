@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace FoodPop
 {
-    // EN: Plays the pick animation: each portion of a picked dish jumps along an arc from the board to its conveyor slot, then lands with a squash, an optional particle burst and an optional sound.
-    // VI: Chạy hoạt cảnh khi chọn đĩa: mỗi phần nguyên liệu nhảy theo vòng cung từ board lên slot băng chuyền, rồi chạm xuống với hiệu ứng co giãn, particle (tùy chọn) và âm thanh (tùy chọn).
+    // EN: Plays the pick animation: each portion of a picked dish jumps along an arc from the board to its conveyor slot, then lands silently with a squash and an optional particle burst.
+    // VI: Chạy hoạt cảnh khi chọn đĩa: mỗi phần nguyên liệu nhảy theo vòng cung từ board lên slot băng chuyền, rồi chạm xuống không phát tiếng, với hiệu ứng co giãn và particle (tùy chọn).
     [DisallowMultipleComponent]
     public class FoodFlyAnimator : MonoBehaviour
     {
@@ -13,7 +13,6 @@ namespace FoodPop
         {
             public ConveyorSlot slot;
             public SpriteRenderer flyer;
-            public float pitch;
             public int arrivalId;
         }
 
@@ -60,9 +59,7 @@ namespace FoodPop
             Quaternion startRotation = source != null ? source.transform.rotation : Quaternion.identity;
             int sortingLayer = source != null ? source.sortingLayerID : 0;
             int sortingOrder = (source != null ? source.sortingOrder : 0) + Config.boardFlight.sortingOrderBoost;
-            IngameSoundManager sound = IngameSoundManager.Instance;
-            if (sound != null)
-                sound.PlayDishLaunch();
+            IngameSoundManager.Instance?.PlayDishLaunch();
             for (int i = 0; i < slots.Count; i++)
             {
                 ConveyorSlot slot = slots[i];
@@ -70,7 +67,7 @@ namespace FoodPop
                     continue;
                 slot.BeginFoodArrival();
                 SpriteRenderer flyer = RentFlyer(icon, sortingLayer, sortingOrder + i);
-                Flight flight = new Flight { slot = slot, flyer = flyer, arrivalId = slot.ArrivalId, pitch = sound != null ? sound.NextPortionPitch() : 1f };
+                Flight flight = new Flight { slot = slot, flyer = flyer, arrivalId = slot.ArrivalId };
                 activeFlights.Add(flight);
                 StartCoroutine(FlyToSlot(flight, startPosition, startScale, startRotation, Config.boardFlight.portionDelay * i));
             }
@@ -147,9 +144,8 @@ namespace FoodPop
         {
             activeFlights.Remove(flight);
             ReturnFlyer(flight.flyer);
-            if (!landed || flight.slot == null || !flight.slot.CompleteFoodArrival(flight.arrivalId))
-                return;
-            IngameSoundManager.Instance?.PlayFoodLand(flight.pitch);
+            if (landed && flight.slot != null)
+                flight.slot.CompleteFoodArrival(flight.arrivalId);
         }
 
         // EN: Places the flyer at time t on the arc: eased travel, an added parabolic height, a pop in scale at the peak and an optional spin.

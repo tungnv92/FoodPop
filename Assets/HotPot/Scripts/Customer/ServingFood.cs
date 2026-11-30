@@ -90,8 +90,8 @@ namespace FoodPop
                 !incomingFlights.ContainsKey(dish) && !completingDishes.Contains(dish) && !deliveredDishes.Contains(dish);
         }
 
-        // EN: Consumes a prepared belt ingredient and starts this tray's flight after the customer has reserved its recipe entry.
-        // VI: Lấy nguyên liệu đã sơ chế khỏi băng và bắt đầu bay tới khay này sau khi khách đã giữ chỗ trong công thức.
+        // EN: Consumes a prepared belt ingredient and starts this tray's flight with the launch sound after the customer has reserved its recipe entry.
+        // VI: Lấy nguyên liệu đã sơ chế khỏi băng và bắt đầu bay tới khay này kèm tiếng phóng sau khi khách đã giữ chỗ trong công thức.
         public bool LaunchServe(ConveyorSlot slot, int dish)
         {
             if (!CanServe(dish) || slot == null || slot.isEmpty || slot.IsFoodArriving || slot.food == null || !slot.food.IsPrepared)
@@ -109,6 +109,7 @@ namespace FoodPop
             };
             AddIncomingFlight(dish);
             slot.ClearFood();
+            IngameSoundManager.Instance?.PlayServeLaunch();
             StartCoroutine(FlyToTray(flight));
             return true;
         }
@@ -308,11 +309,10 @@ namespace FoodPop
             return view != null && view.HasDish ? view : null;
         }
 
-        // EN: Places an arriving ingredient on this tray and notifies customer progress only after the landing is recorded.
-        // VI: Đặt nguyên liệu vừa đáp lên khay này và chỉ báo tiến độ khách sau khi ghi nhận việc đáp xuống.
+        // EN: Places an arriving ingredient on this tray and notifies customer progress only after the landing is recorded, then plays its landing sound (the shared one is skipped when it completes the dish).
+        // VI: Đặt nguyên liệu vừa đáp lên khay này và chỉ báo tiến độ khách sau khi ghi nhận việc đáp xuống, rồi phát tiếng đáp (bỏ tiếng chung khi nguyên liệu hoàn thành món).
         private void DeliverIngredient(ServeFlight flight)
         {
-            IngameSoundManager.Instance?.PlayServe();
             CardItem(flight.dish).PlayIngredientArrived();
             orderView.MarkIngredientArrived(slotItems[flight.dish], flight.type);
             DishSlotView building = BuildingSlot(flight.dish);
@@ -331,6 +331,7 @@ namespace FoodPop
                 ReturnFlyer(flight.flyer);
             RemoveIncomingFlight(flight.dish);
             ingredientDelivered?.Invoke(flight.dish);
+            IngameSoundManager.Instance?.PlayServe(flight.type, completingDishes.Contains(flight.dish));
         }
 
         // EN: Counts one ingredient flight to the slot as landed; the slot stops receiving once none are left.
@@ -387,8 +388,8 @@ namespace FoodPop
             dishDelivered?.Invoke(dish);
         }
 
-        // EN: Merge and pop the finished prefab after the tray has completed preparation.
-        // VI: Ghép và hiện prefab hoàn chỉnh kèm cú nảy sau khi khay đã chế biến xong.
+        // EN: Merge and pop the finished prefab, with the star burst and assembly sound, after the tray has completed preparation.
+        // VI: Ghép và hiện prefab hoàn chỉnh kèm cú nảy, nổ sao và tiếng ghép món sau khi khay đã chế biến xong.
         private IEnumerator MergeStack(TrayDishStack tray, int dish, FinalFoodView prefab)
         {
             Vector3 center = tray.GetSlotCenter(dish);
@@ -414,6 +415,7 @@ namespace FoodPop
             }
             foreach (SpriteRenderer piece in pieces)
                 ReturnFlyer(piece);
+            IngameSoundManager.Instance?.PlayDishAssembled();
             OneShotEffects.PlayParticle(dishCompleteEffect, center, tray.SortingLayer, tray.GetDishSortingOrder(dish) + 1);
             FinalFoodView finished = RentDish(prefab);
             Vector3 restScale = tray.SetFinishedDish(dish, finished);
@@ -450,8 +452,8 @@ namespace FoodPop
                 target.localScale = restScale;
         }
 
-        // EN: Flies the finished dish to its order slot with a scale swell mid-flight, settles at the exact card size and pops the card dish on landing; the emptied tray slot hides its plate and dashed outline.
-        // VI: Cho món hoàn chỉnh bay tới ô order và phóng to giữa đường, thu về đúng cỡ ảnh trên thẻ rồi làm món trên thẻ nảy khi đáp xuống; ô khay vừa trống ẩn đĩa và viền nét đứt.
+        // EN: Flies the finished dish to its order slot with a scale swell mid-flight, settles at the exact card size; the emptied tray slot hides its plate and dashed outline.
+        // VI: Cho món hoàn chỉnh bay tới ô order và phóng to giữa đường, thu về đúng cỡ ảnh trên thẻ; ô khay vừa trống ẩn đĩa và viền nét đứt.
         private IEnumerator FlyDishToOrder(int dish)
         {
             if (Config.dishOrderFlight.dishFlyDelay > 0f)
@@ -487,7 +489,6 @@ namespace FoodPop
             flyerTransform.position = target.TargetPosition;
             flyerTransform.localScale = target.TargetScale;
             ReturnDish(flyer);
-
         }
 
         // EN: Hides a dish instance, moves it back under the flyer container and keeps it in its prefab's pool.

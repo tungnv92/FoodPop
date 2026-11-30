@@ -366,8 +366,8 @@ namespace FoodPop
             return false;
         }
 
-        // EN: Marks a dish complete (its finished dish reached the card): closes its ingredient view if open, shows the checkmark, and ignores later taps on it until the next order.
-        // VI: Đánh dấu món đã hoàn thành (món hoàn chỉnh đã bay tới thẻ): đóng layout nguyên liệu nếu đang mở, hiện dấu tích, và bỏ qua chạm vào món này cho tới order kế tiếp.
+        // EN: Marks a dish complete (its finished dish reached the card): closes its ingredient view if open, shows the checkmark, and ignores later taps on it until the next order. The dish that completes the order plays no dish sound because the order sound plays at the same moment.
+        // VI: Đánh dấu món đã hoàn thành (món hoàn chỉnh đã bay tới thẻ): đóng layout nguyên liệu nếu đang mở, hiện dấu tích, và bỏ qua chạm vào món này cho tới order kế tiếp. Món làm đủ order không phát tiếng xong món vì tiếng hoàn thành order phát cùng lúc.
         public void MarkDishDone(int dish)
         {
             if (dish < 0 || dish >= items.Length || items[dish] == null)
@@ -378,7 +378,7 @@ namespace FoodPop
                 suspended[dish] = SuspendedNone;
             if (dish < done.Length)
                 done[dish] = true;
-            items[dish].MarkDone();
+            items[dish].MarkDone(AreAllDishesDone());
         }
 
         // EN: True when the dish is complete; its ingredients can no longer be shown.
@@ -542,6 +542,16 @@ namespace FoodPop
         // VI: Bố cục đang vẽ một món: bố cục 1 món khi món đó đã thu về, ngược lại là bố cục của thẻ (có thể nhiều món cùng ở trạng thái đã thu).
         private OrderLayout DisplayLayout(int dish) =>
             dish >= 0 && dish < displayLayouts.Length && displayLayouts[dish] != null ? displayLayouts[dish] : activeLayout;
+
+        // EN: True when every dish shown on this card is complete.
+        // VI: True khi mọi món đang hiện trên thẻ đã hoàn thành.
+        private bool AreAllDishesDone()
+        {
+            for (int i = 0; i < activeCount; i++)
+                if (!IsDone(i))
+                    return false;
+            return true;
+        }
 
         // EN: Cancels every dish show/hide animation, restoring the laid-out scales and tap colliders (used before a new layout).
         // VI: Huỷ mọi hoạt cảnh ẩn/hiện món, trả scale theo bố cục và collider vùng chạm (dùng trước khi xếp bố cục mới).

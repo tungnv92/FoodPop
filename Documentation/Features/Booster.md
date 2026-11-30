@@ -21,6 +21,18 @@
 4. Hợp lệ: chạy ngay; `RunLocked` khóa board và đánh dấu bận, `finally` khôi phục khóa input đã lưu.
 5. Trừ lượt: `Booster.Consume()` → `OnRemoveBooster(type, 1, "ingame")`. Shuffle/AutoComplete/Clean trừ khi bắt đầu (không chạy nếu trả false). Pickup trả `settings.Consume` vào `TryPickDishAt`, chỉ chốt sau khi batch giữ đủ slot; lỗi thì nhả slot, giữ đĩa. Hồi sinh (dọn băng về board) không trừ lượt Clean.
 
+## Âm thanh (30/11/2026)
+`BoosterController` gọi `IngameSoundManager.PlayBooster(type)`; clip và âm lượng (0–3, 1 = mức gốc) chỉnh trên `IngameSoundManager`. Clip trong `Audio/FOODI` trừ khi ghi khác.
+
+| Booster | Clip | Âm lượng | Thời điểm |
+| --- | --- | --- | --- |
+| PickupHand | `Sounds/sfx_booster_pickup.wav` (tự tổng hợp) | 0.9 | Mở lượt chọn đĩa (lấy đĩa vẫn phát tiếng phóng đĩa như cũ) |
+| CleanBrush | `sfx_game_booster_broom` | 1.6 | Bắt đầu dọn băng (gồm lượt dọn hồi sinh) |
+| Shuffle | `sfx_game_booster_swap` | 2.5 | Bắt đầu đổi chỗ đĩa |
+| AutoComplete | `sfx_game_booster_magic` | 2 | Bắt đầu gom nguyên liệu; điểm to nhất khoảng 1.6 s sau khi bấm |
+
+Play Mode HotPotDemo: cả bốn booster phát âm, đỉnh 0.29–0.31, console không lỗi. Chưa thử lượt dọn hồi sinh.
+
 ## Số lượt, khóa level và BoosterConfig
 - `Booster.boosterType` (`ResourceType`, khác `Booster.Type`) đọc số lượt qua `GetResourceValue`; còn lượt hiện `objNumber`/`txtNumber`, hết hiện `objPlus`. Đăng ký `RegisterResourceChange` trong `OnEnable`.
 - `BoosterConfig` mỗi entry: `type`, `price` (hiện 900), `unlockLevel`, `unlockGift` (2), `boosterName`, `boosterInfo`. API `GetName`, `GetInfo`, `GetPrice`, `GetUnlockLevel`, `IsLocked`, `GetUnlockGift`, `GetShortDes`. Đọc qua `IngameConfig.Instance.Boosters`.

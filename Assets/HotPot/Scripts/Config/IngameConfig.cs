@@ -111,6 +111,8 @@ namespace FoodPop
             public string happyAnimation = "happy";
             [Tooltip("Tên animation giận khi chờ quá lâu.")]
             public string angryAnimation = "angry";
+            [Tooltip("Hiệu ứng nổ sao quanh đầu khách khi nhận đủ món (chỉ là hình ảnh); để trống thì không phát.")]
+            public ParticleEffect happyEffect;
         }
 
         [Serializable]
@@ -184,34 +186,6 @@ namespace FoodPop
             [Min(0f)] public float liftHeight = 0.25f;
             [Tooltip("Tỉ lệ phóng to của nắp ở cuối lúc mờ dần (1 = giữ nguyên cỡ).")]
             [Min(1f)] public float scaleUp = 1.15f;
-        }
-
-        [Serializable]
-        public class PraiseEntry
-        {
-            [Tooltip("Sprite chữ khen.")]
-            public Sprite sprite;
-        }
-
-        [Serializable]
-        public class PraiseTextSettings
-        {
-            [Tooltip("Các chữ khen; mỗi lần khách nhận đủ order sẽ bắn ra ngẫu nhiên một chữ.")]
-            public PraiseEntry[] entries = new PraiseEntry[0];
-            [Tooltip("Chiều cao (đơn vị world) của sprite chữ khen ở cỡ thường.")]
-            [Min(0.05f)] public float height = 0.9f;
-            [Tooltip("Chiều rộng tối đa (đơn vị world); chữ dài sẽ được thu nhỏ để không vượt quá.")]
-            [Min(0.05f)] public float maxWidth = 2.8f;
-            [Tooltip("Độ lệch (world) so với điểm bắn tim của khách.")]
-            public Vector2 offset = new Vector2(0f, 0.6f);
-            [Tooltip("Quãng đường (world) chữ bay lên trong suốt hiệu ứng.")]
-            [Min(0f)] public float riseHeight = 1.2f;
-            [Tooltip("Tổng thời gian (giây) chữ hiện, bay lên và mờ dần.")]
-            [Min(0.05f)] public float duration = 1.1f;
-            [Tooltip("Độ phóng to lúc chữ bật ra trước khi thu về cỡ thường (1.4 = to hơn 40%).")]
-            [Min(1f)] public float popScale = 1.4f;
-            [Tooltip("Góc nghiêng ngẫu nhiên tối đa (độ) của chữ.")]
-            [Range(0f, 30f)] public float maxTilt = 8f;
         }
 
         [Serializable]
@@ -292,9 +266,6 @@ namespace FoodPop
 
         [Tooltip("Mở nắp đĩa ẩn")]
         public LidRevealSettings lidReveal = new LidRevealSettings();
-
-        [Tooltip("Chữ khen khi khách nhận đủ order")]
-        public PraiseTextSettings praiseText = new PraiseTextSettings();
 
         [Tooltip("Sao lấp lánh tại ô khay")]
         public DishTwinkleSettings dishTwinkle = new DishTwinkleSettings();

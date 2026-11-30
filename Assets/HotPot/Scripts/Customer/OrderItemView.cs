@@ -51,6 +51,7 @@ namespace FoodPop
         private Coroutine checkPopRoutine;
         private Coroutine dishFadeRoutine;
         private bool donePopPending;
+        private bool doneSilent;
         private readonly Dictionary<FinalFoodView, FinalFoodView> dishInstances = new Dictionary<FinalFoodView, FinalFoodView>();
         private FinalFoodView dishInstance;
 
@@ -141,10 +142,11 @@ namespace FoodPop
                 PlayPop(ingredientRenderer.transform, iconBaseScale);
         }
 
-        // EN: Marks the slot complete and pops both the dish image and checkmark independently when the completed dish arrives; while the dish picture is still popping back (its ingredient view just closed), both pops wait until that ends.
-        // VI: Đánh dấu ô hoàn thành và cho ảnh món cùng dấu tích nảy độc lập khi món hoàn chỉnh bay tới; nếu ảnh món đang nảy hiện lại (vừa đóng layout nguyên liệu) thì cả hai cú nảy chờ tới khi xong.
-        public void MarkDone()
+        // EN: Marks the slot complete and pops both the dish image and checkmark independently when the completed dish arrives; while the dish picture is still popping back (its ingredient view just closed), both pops wait until that ends. silent skips the completion sound (the dish that completes the order already has the order sound).
+        // VI: Đánh dấu ô hoàn thành và cho ảnh món cùng dấu tích nảy độc lập khi món hoàn chỉnh bay tới; nếu ảnh món đang nảy hiện lại (vừa đóng layout nguyên liệu) thì cả hai cú nảy chờ tới khi xong. silent bỏ tiếng hoàn thành món (món làm đủ order đã có tiếng hoàn thành order).
+        public void MarkDone(bool silent)
         {
+            doneSilent = silent;
             if (checkmark != null)
                 checkmark.gameObject.SetActive(true);
             if (dishFadeRoutine != null)
@@ -163,14 +165,16 @@ namespace FoodPop
             gameObject.SetActive(false);
         }
 
-        // EN: Pops the dish image and the checkmark for a completed dish.
-        // VI: Cho ảnh món và dấu tích nảy khi món hoàn thành.
+        // EN: Pops the dish image and the checkmark for a completed dish, with the completion sound unless the dish was marked done silently.
+        // VI: Cho ảnh món và dấu tích nảy khi món hoàn thành, kèm âm thanh hoàn thành trừ khi món được đánh dấu xong không tiếng.
         private void PlayDonePop()
         {
             donePopPending = false;
             PlayIngredientArrived();
             if (checkmark != null)
                 PlayPop(checkmark.transform, checkBaseScale);
+            if (!doneSilent)
+                IngameSoundManager.Instance?.PlayDishDone();
         }
 
         // EN: Remembers (once) the resting scales of the icon and checkmark for the pop animations, and the icon's visible size used to fit dish pictures.

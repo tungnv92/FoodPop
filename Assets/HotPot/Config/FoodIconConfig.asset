@@ -17,54 +17,72 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: ac0750ee4c45ab04ab0278fb0d78d806, type: 3}
     preparedSprite: {fileID: 21300000, guid: ca4cc5a622505374d89a362cf6031a71, type: 3}
     category: 0
-    chopSound: {fileID: 8300000, guid: b4268baa4fbdc6243b65725574587dc7, type: 3}
-    chopSoundVariants:
-    - {fileID: 8300000, guid: e990c546d4d775849ba8562e63c3512d, type: 3}
-    - {fileID: 8300000, guid: c2ba2b32dfd94564ca282df73bd2992b, type: 3}
+    chopSound: {fileID: 8300000, guid: bdde173a2c5f86041ba9576b576c95eb, type: 3}
+    chopSoundVariants: []
+    chopSoundTimes:
+    - 0.43
+    - 1.07
+    - 1.67
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 2
     sprite: {fileID: 21300000, guid: 5812dd92a8155cd49825ab5723007d01, type: 3}
     preparedSprite: {fileID: 21300000, guid: 9538229a3b743d14f8907270d1198f99, type: 3}
     category: 0
-    chopSound: {fileID: 8300000, guid: 25a904c2df8f5054eb30dc0cfe3d7244, type: 3}
-    chopSoundVariants:
-    - {fileID: 8300000, guid: 6aac4fa64c0ee43498e969e559f2e6fe, type: 3}
-    - {fileID: 8300000, guid: 5cae827d5d4f553448a2f7dcd983a6d2, type: 3}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
+    chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.97
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 3
     sprite: {fileID: 21300000, guid: 734a24dde487fd547b1959f760272ced, type: 3}
     preparedSprite: {fileID: 21300000, guid: 02e896f8795302b43b32e52c6882c2ae, type: 3}
     category: 0
-    chopSound: {fileID: 8300000, guid: 23fadd15fff25334baaa126b5c8be400, type: 3}
-    chopSoundVariants:
-    - {fileID: 8300000, guid: 8cc07c41fa688744697c229b73389921, type: 3}
-    - {fileID: 8300000, guid: f843903b07075e349b9bda90e29ed75c, type: 3}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
+    chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.97
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 13
     sprite: {fileID: 21300000, guid: 3a830f5447b4ee7439a5d40eb08155a8, type: 3}
     preparedSprite: {fileID: 21300000, guid: c7d4f8fa81016ec41a6fef2abd2cb373, type: 3}
     category: 2
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.77
+    - 1.13
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 17
     sprite: {fileID: 21300000, guid: 720ef854e3c641942ba343c1bae5cd6b, type: 3}
     preparedSprite: {fileID: 21300000, guid: 2be51bb931098ba40bb233ef8a1b80f8, type: 3}
     category: 2
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9774843cd0d857c4d9fe9f9f03fed2ef, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 18
     sprite: {fileID: 21300000, guid: 250871ccc249083469216c69e2566c89, type: 3}
     preparedSprite: {fileID: 21300000, guid: 968ae229a7b787540b5283d94cf36f4d, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9ba815b00015961408bfb71a6cf860f0, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 19
@@ -73,14 +91,19 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 8300000, guid: 0e80f9ebff7e78b4aa7bef2944805126, type: 3}
     chopDebris: {fileID: 0}
     skipPreparation: 1
   - foodType: 20
     sprite: {fileID: 21300000, guid: 776d5f6b8a1ef4b43b3000986773de32, type: 3}
     preparedSprite: {fileID: 21300000, guid: 752c332e82e716740af2c3985c3e3b0b, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: f5ed0ddfd3e36e84ebb3cb7bf7abc85e, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 21
@@ -89,6 +112,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 1
   - foodType: 15
@@ -97,6 +122,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 1
   - foodType: 9
@@ -105,30 +132,47 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 1
   - foodType: 16
     sprite: {fileID: 21300000, guid: 88d6374cf2ebfe64d896f4d56432299c, type: 3}
     preparedSprite: {fileID: 21300000, guid: 1544d3634118273479e78ec724f401e9, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.77
+    - 1.13
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 12
     sprite: {fileID: 21300000, guid: bfd094ebfdfd9b2439905d0e6ba3bd9c, type: 3}
     preparedSprite: {fileID: 21300000, guid: f94caca8f40759b4c98c348e77e49533, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.77
+    - 1.13
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 24
     sprite: {fileID: 21300000, guid: 41f80ac56e3a30045980b6805e684fe3, type: 3}
     preparedSprite: {fileID: 21300000, guid: f086c6a2a33e86a458aca8945e3c47fa, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.77
+    - 1.13
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 27
@@ -137,6 +181,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 25
@@ -145,6 +191,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 22
@@ -153,6 +201,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 26
@@ -161,14 +211,20 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 5
     sprite: {fileID: 21300000, guid: cf24b2cb3b50be746a8ee1af24ccd862, type: 3}
     preparedSprite: {fileID: 21300000, guid: 0a0c814a5f7c1bf4fa8955f426c40d05, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.97
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 10
@@ -177,6 +233,8 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 6
@@ -185,22 +243,32 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 4
     sprite: {fileID: 21300000, guid: 5e7123252eb82d74a9b931aa7b464b24, type: 3}
     preparedSprite: {fileID: 21300000, guid: b4dc462322662ca4a92560c88830d193, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: f5ed0ddfd3e36e84ebb3cb7bf7abc85e, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 14
     sprite: {fileID: 21300000, guid: 13b67bcd661eebc47884d280fe7cf82c, type: 3}
     preparedSprite: {fileID: 21300000, guid: 0284400605bd8b24f91c1b4c7f6adac9, type: 3}
     category: 0
-    chopSound: {fileID: 0}
+    chopSound: {fileID: 8300000, guid: 9c11f8aa1543e4a46aa8ac3aaf88409a, type: 3}
     chopSoundVariants: []
+    chopSoundTimes:
+    - 0.4
+    - 0.77
+    - 1.13
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 0
   - foodType: 23
@@ -209,5 +277,9 @@ MonoBehaviour:
     category: 0
     chopSound: {fileID: 0}
     chopSoundVariants: []
+    chopSoundTimes: []
+    serveSound: {fileID: 0}
     chopDebris: {fileID: 0}
     skipPreparation: 1
+  isMap2: 0
+  map2Icons: {fileID: 11400000, guid: 8e1f944514e44d1f9e8dbce5c16c4d1d, type: 2}

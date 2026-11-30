@@ -2227,6 +2227,7 @@ GameObject:
   - component: {fileID: 327616794}
   - component: {fileID: 327616793}
   - component: {fileID: 327616796}
+  - component: {fileID: 327616797}
   m_Layer: 0
   m_Name: IngameSoundManager
   m_TagString: Untagged
@@ -2344,34 +2345,47 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodPop.IngameSoundManager
   source: {fileID: 327616793}
-  clickSound: {fileID: 8300000, guid: 4208f3bdc5314004591dfe26cf5ad5a2, type: 3}
+  pitchedSource: {fileID: 327616797}
+  clickSound: {fileID: 8300000, guid: 048032e509a920945bef6ed179fda9b9, type: 3}
   popupShowSound: {fileID: 8300000, guid: 1c5d5b9beec660c42a475820b6a518e9, type: 3}
   popupHideSound: {fileID: 8300000, guid: 59b0d4560dd957344ab147b64d620631, type: 3}
   itemBoughtSound: {fileID: 8300000, guid: f8159d50d641461428f565df6b4d5b55, type: 3}
-  rewardCollectSound: {fileID: 8300000, guid: 5eb112cba3ec65247be9693094a749ff, type: 3}
+  rewardCollectSound: {fileID: 8300000, guid: c12da2600998fc14d99bf784e1c3d2d2, type: 3}
   outOfSpaceSound: {fileID: 8300000, guid: 80c76fef7cd3a474b84c8fdd09224038, type: 3}
   newItemUnlockedSound: {fileID: 8300000, guid: 955385cd1ff34f74782d45a6c222ed4a, type: 3}
-  gameWinSound: {fileID: 8300000, guid: d43944adc7fc9d94f92674b92861e775, type: 3}
-  gameFailedSound: {fileID: 8300000, guid: f8ebff589a214f74c8e804f5343a33f6, type: 3}
+  gameWinSound: {fileID: 8300000, guid: 329a11d2c8f5ede4297e7fd7a8778e5f, type: 3}
+  gameWinVolume: 2
+  gameFailedSound: {fileID: 8300000, guid: 74d19ccea189f1e4f8e996b83d6d5952, type: 3}
   reviveSound: {fileID: 8300000, guid: 79256b3332d602346a2c6b68a0908ef5, type: 3}
-  dishLaunchSound: {fileID: 8300000, guid: 07e188f8327017249a30f57ec5f474f8, type: 3}
+  dishLaunchSound: {fileID: 8300000, guid: 9fce4c075d3ea4741b90b0b8a1880e4c, type: 3}
   dishLaunchVolume: 0.6
   dishLaunchPitchJitter: 0.08
-  foodLandSound: {fileID: 8300000, guid: e48dab59f19570c4ab46668aa37802d4, type: 3}
+  foodLandSound: {fileID: 8300000, guid: 5a6cf5fb08f5fba4bb6a60e8f0ccbb93, type: 3}
   foodLandVolume: 1
   foodLandPitchRange: {x: 0.85, y: 1.2}
-  minPortionPitchGap: 0.06
   chopVolume: 0.7
   chopPitchJitter: 0.1
-  preparedSound: {fileID: 8300000, guid: 96f7f5c7a78d9984893a1db3adbe1855, type: 3}
-  preparedVolume: 0.8
-  serveSound: {fileID: 8300000, guid: b2a4c0d4b1d8049409cabed9dda96a7a, type: 3}
+  serveLaunchSound: {fileID: 8300000, guid: 57f88babb1c46014ba9279349a5cb783, type: 3}
+  serveLaunchVolume: 1
+  serveSound: {fileID: 8300000, guid: d26475feb90ffc347a4402016f02b8f2, type: 3}
   serveVolume: 0.6
   serveSoundInterval: 0.12
   serveComboWindow: 0.5
   serveComboPitchStep: 0.06
-  customerHappySound: {fileID: 8300000, guid: 2cc8b3cbac6e5ad45aefdbab0430b080, type: 3}
+  dishAssembledSound: {fileID: 8300000, guid: 980dc7f99d14c1743830a57374d1c79f, type: 3}
+  dishAssembledVolume: 0.5
+  dishDoneSound: {fileID: 8300000, guid: 3dc928342a6b8c7439225ea088639ace, type: 3}
+  dishDoneVolume: 0.8
+  customerHappySound: {fileID: 8300000, guid: 5643264c0e406604c80a4ed4511bc3e4, type: 3}
   customerHappyVolume: 0.9
+  pickupBoosterSound: {fileID: 8300000, guid: f24aa6896fd5d294c97209046996f031, type: 3}
+  pickupBoosterVolume: 0.9
+  cleanBoosterSound: {fileID: 8300000, guid: 83704dbebd64b904a8eda06d6fe98938, type: 3}
+  cleanBoosterVolume: 1.6
+  shuffleBoosterSound: {fileID: 8300000, guid: 3c1339d7207f8fa44bea8d47a12c5732, type: 3}
+  shuffleBoosterVolume: 2.5
+  autoCompleteBoosterSound: {fileID: 8300000, guid: 5e733d7d4163e324385ee95abd9512ec, type: 3}
+  autoCompleteBoosterVolume: 2
 --- !u!4 &327616795
 Transform:
   m_ObjectHideFlags: 0
@@ -2401,7 +2415,105 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FoodPop.PlayerSettingsController
   soundSource: {fileID: 327616793}
+  pitchedSoundSource: {fileID: 327616797}
   musicSource: {fileID: 1508385282}
+--- !u!82 &327616797
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 327616792}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &329524277
 GameObject:
   m_ObjectHideFlags: 0
@@ -7082,9 +7194,9 @@ MonoBehaviour:
   - portrait: {fileID: 21300000, guid: 1c9fea6d5d8d41240966d8704fcfc2cd, type: 3}
     spine: {fileID: 11400000, guid: 74e44218ed305a74190cc11008c926d5, type: 2}
   - portrait: {fileID: 21300000, guid: bb62c4296d26e8a43baeb6f2c56056da, type: 3}
-    spine: {fileID: 11400000, guid: 65da7511660d59644b878b828964af39, type: 2}
+    spine: {fileID: 11400000, guid: 5090ea4ddfb5adf4099e00be1bf20f63, type: 2}
   - portrait: {fileID: 21300000, guid: c47bce8be2541474e9021b094c5d9df6, type: 3}
-    spine: {fileID: 11400000, guid: 633aa0b03053f5b43a48754b075eea37, type: 2}
+    spine: {fileID: 11400000, guid: 45499076bb5d0d54cbea5f542820c461, type: 2}
   - portrait: {fileID: 21300000, guid: 98cc4380393876c438a3c0452ad9c579, type: 3}
     spine: {fileID: 11400000, guid: 8acc780c2ffe4cf4d93d2f776a1089fd, type: 2}
   - portrait: {fileID: 21300000, guid: 241894d35ad2c424bbd2a3be0cd21c11, type: 3}
@@ -7096,7 +7208,13 @@ MonoBehaviour:
   - portrait: {fileID: 21300000, guid: cf8ca3ad06ea22a4ead2e01ac6c07ee2, type: 3}
     spine: {fileID: 11400000, guid: 31881d28d60c1ec40963b84df74c0f0e, type: 2}
   - portrait: {fileID: 21300000, guid: d7d31b25fe914d842ba80189ee173eea, type: 3}
-    spine: {fileID: 11400000, guid: a0a48e19f2906804aa2164845f84ac3f, type: 2}
+    spine: {fileID: 11400000, guid: 19429fb0696a4a749bfaec6f59623f4e, type: 2}
+  - portrait: {fileID: 21300000, guid: bb5093d6ceac2a94fa1d3585c8e4d84e, type: 3}
+    spine: {fileID: 11400000, guid: 97d7e63083ee73f4d9eb5fd3ae400c4b, type: 2}
+  - portrait: {fileID: 21300000, guid: 3bf0c6b77a890994e857849a3f0473e1, type: 3}
+    spine: {fileID: 11400000, guid: e4c7f84dcf9600c4f99962daa7e95ea0, type: 2}
+  - portrait: {fileID: 21300000, guid: 830712d97fbdbbd448b7f7e46d3cea0b, type: 3}
+    spine: {fileID: 11400000, guid: c7f52a6f0d4e1484098568f7dc194bb3, type: 2}
   serveDelayAfterLanding: 0.3
 --- !u!4 &928443301
 Transform:
@@ -8627,6 +8745,56 @@ MonoBehaviour:
     animation: {fileID: 11400000, guid: e3af8fe25555352469d591063105f552, type: 2}
   - foodType: 27
     animation: {fileID: 11400000, guid: a51532d854907494aaee966398362ca9, type: 2}
+  - foodType: 28
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 29
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 30
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 31
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 32
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 33
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 34
+    animation: {fileID: 11400000, guid: f3d93b6e173bc7749bf39c84ef2fa4d4, type: 2}
+  - foodType: 35
+    animation: {fileID: 11400000, guid: 78d0c89324bb8464bab2de3cde1fca24, type: 2}
+  - foodType: 36
+    animation: {fileID: 11400000, guid: 6923f0aac5bc23b4c89beb2d0529c287, type: 2}
+  - foodType: 37
+    animation: {fileID: 11400000, guid: d4d5a3e5591da3b48a3ec183f6bc1dc6, type: 2}
+  - foodType: 38
+    animation: {fileID: 11400000, guid: f3d93b6e173bc7749bf39c84ef2fa4d4, type: 2}
+  - foodType: 39
+    animation: {fileID: 11400000, guid: f3d93b6e173bc7749bf39c84ef2fa4d4, type: 2}
+  - foodType: 40
+    animation: {fileID: 11400000, guid: f3d93b6e173bc7749bf39c84ef2fa4d4, type: 2}
+  - foodType: 41
+    animation: {fileID: 11400000, guid: f695f245fb7df274c951300659886557, type: 2}
+  - foodType: 42
+    animation: {fileID: 11400000, guid: 7414d8e02c24421e820c8cfad7681fc9, type: 2}
+  - foodType: 43
+    animation: {fileID: 11400000, guid: eff5c16ff3b86e14c9b3adb901d20820, type: 2}
+  - foodType: 44
+    animation: {fileID: 11400000, guid: 7414d8e02c24421e820c8cfad7681fc9, type: 2}
+  - foodType: 45
+    animation: {fileID: 11400000, guid: f695f245fb7df274c951300659886557, type: 2}
+  - foodType: 46
+    animation: {fileID: 11400000, guid: a51532d854907494aaee966398362ca9, type: 2}
+  - foodType: 47
+    animation: {fileID: 11400000, guid: f695f245fb7df274c951300659886557, type: 2}
+  - foodType: 48
+    animation: {fileID: 11400000, guid: 00c22c65d569ebd43b84333a5d44aa48, type: 2}
+  - foodType: 49
+    animation: {fileID: 11400000, guid: 7414d8e02c24421e820c8cfad7681fc9, type: 2}
+  - foodType: 50
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 51
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
+  - foodType: 52
+    animation: {fileID: 11400000, guid: 42a1cd83ae99495ca02c3b17b4892b3c, type: 2}
 --- !u!1001 &1139566970
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8940,7 +9108,7 @@ MonoBehaviour:
     materialsInsideMask: []
     materialsOutsideMask: []
   disableRenderingOnOverride: 1
-  physicsPositionInheritanceFactor: {x: 1, y: 1}
+  physicsPositionInheritanceFactor: {x: 0, y: 0}
   physicsRotationInheritanceFactor: 1
   physicsMovementRelativeTo: {fileID: 0}
   updateTiming: 1
@@ -10544,7 +10712,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3009306320015417827, guid: c805210223d483e4895ce8f85249a5f1, type: 3}
       propertyPath: m_WasSpriteAssigned
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5463932756518612798, guid: c805210223d483e4895ce8f85249a5f1, type: 3}
       propertyPath: m_LocalScale.x
@@ -10632,7 +10800,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FoodPop.CustomerView
   portrait: {fileID: 900865142}
   orderCard: {fileID: 834528675}
-  praiseAnchor: {fileID: 0}
   currentType: 0
 --- !u!1 &1508385281
 GameObject:
@@ -10662,7 +10829,7 @@ AudioSource:
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
   m_audioClip: {fileID: 0}
-  m_Resource: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 1e94e84ab1a97424da64496a059cd72d, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 1
   m_Pitch: 1

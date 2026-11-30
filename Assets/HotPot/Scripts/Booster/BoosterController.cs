@@ -546,8 +546,8 @@ namespace FoodPop
             return board.CanPickupGroup(dish, freeSlots);
         }
 
-        // EN: Saves the previous input lock, shows the prompt and the bottom banner bar, slides the camera and highlights available groups.
-        // VI: Lưu khóa input trước đó, hiện thông báo và thanh banner dưới đáy, trượt camera và làm sáng các nhóm lấy được.
+        // EN: Saves the previous input lock, shows the prompt and the bottom banner bar, slides the camera and highlights available groups, with the booster sound.
+        // VI: Lưu khóa input trước đó, hiện thông báo và thanh banner dưới đáy, trượt camera và làm sáng các nhóm lấy được, kèm âm booster.
         private void BeginPickupSelection(PickupHandBooster settings)
         {
             SetBusy(true);
@@ -556,6 +556,7 @@ namespace FoodPop
             board.InputLocked = true;
             pickupSelecting = settings;
             SetBoosterRootVisible(false);
+            IngameSoundManager.Instance?.PlayBooster(BoosterType.PickupHand);
             settings.Prompt.Show(true);
             SetPickupBanner(true);
             MovePickupCamera(settings);
@@ -906,8 +907,8 @@ namespace FoodPop
 
         // ---------------------------------------------------------------- AutoComplete
 
-        // EN: Cancels unfinished holding returns before reserving a dish, then gathers each real ingredient once from belt, storage or board and serves it through the star.
-        // VI: Hủy chuyến trả từ khay chưa xong trước khi giữ chỗ món, rồi lấy từng nguyên liệu thật một lần từ băng, kho hoặc board và phục vụ qua sao.
+        // EN: Cancels unfinished holding returns before reserving a dish, then gathers each real ingredient once from belt, storage or board and serves it through the star; the booster sound starts with the gathering.
+        // VI: Hủy chuyến trả từ khay chưa xong trước khi giữ chỗ món, rồi lấy từng nguyên liệu thật một lần từ băng, kho hoặc board và phục vụ qua sao; âm booster phát khi bắt đầu gom.
         private IEnumerator AutoComplete(AutoCompleteBooster settings)
         {
             if (holdingStorage != null) holdingStorage.CancelPendingReturn();
@@ -925,6 +926,7 @@ namespace FoodPop
             StarState star = StartStar(settings, layer, home);
             StartCoroutine(StarDriver(settings, star));
             yield return GrowStar(settings, star, layer);
+            IngameSoundManager.Instance?.PlayBooster(BoosterType.AutoComplete);
 
             int absorbed = 0;
             for (int i = 0; i < job.ingredients.Count; i++)
@@ -1166,8 +1168,8 @@ namespace FoodPop
 
         // ---------------------------------------------------------------- CleanBrush
 
-        // EN: Clears at most clearLimit belt slots (Clean: maxClearSlots with the free cabinet spots; revive: every slot with no cabinet spot, so everything returns to the board): pauses belt activity, then in staggered flights in belt order sends up to holdingCapacity cleared portions into the free holding-cabinet spots and flies every other cleared portion back to the board; waits for the final landing.
-        // VI: Dọn tối đa clearLimit slot trên băng (Clean: maxClearSlots cùng số ô tủ còn trống; hồi sinh: mọi slot và không dùng ô tủ nào, nên tất cả về board): tạm dừng hoạt động băng, rồi bằng các chuyến bay nối tiếp theo thứ tự băng đưa tối đa holdingCapacity phần được dọn vào ô trống của tủ giữ món, mọi phần được dọn còn lại bay về board; chờ tới lần đáp cuối.
+        // EN: Clears at most clearLimit belt slots (Clean: maxClearSlots with the free cabinet spots; revive: every slot with no cabinet spot, so everything returns to the board): pauses belt activity, plays the booster sound, then in staggered flights in belt order sends up to holdingCapacity cleared portions into the free holding-cabinet spots and flies every other cleared portion back to the board; waits for the final landing.
+        // VI: Dọn tối đa clearLimit slot trên băng (Clean: maxClearSlots cùng số ô tủ còn trống; hồi sinh: mọi slot và không dùng ô tủ nào, nên tất cả về board): tạm dừng hoạt động băng, phát âm booster, rồi bằng các chuyến bay nối tiếp theo thứ tự băng đưa tối đa holdingCapacity phần được dọn vào ô trống của tủ giữ món, mọi phần được dọn còn lại bay về board; chờ tới lần đáp cuối.
         private IEnumerator ClearBelt(CleanBrushBooster settings, int clearLimit, int holdingCapacity)
         {
             ChefManager chef = ChefManager.Instance;
@@ -1177,6 +1179,7 @@ namespace FoodPop
                 yield break;
             if (holdingStorage != null) holdingStorage.CancelPendingReturn();
             PauseForCollection(belt, chef, customers);
+            IngameSoundManager.Instance?.PlayBooster(BoosterType.CleanBrush);
             try
             {
                 SelectClearTargets(chef, customers, clearLimit, holdingCapacity);
@@ -1466,8 +1469,8 @@ namespace FoodPop
             }
         }
 
-        // EN: Shuffles contents including double halves, moves only single plates, and retains concealment and ice per position.
-        // VI: Xáo nguyên liệu gồm cả hai nửa đĩa đôi, chỉ di chuyển đĩa đơn và giữ nắp cùng băng theo vị trí.
+        // EN: Shuffles contents including double halves, moves only single plates, and retains concealment and ice per position; the booster sound starts with the swap.
+        // VI: Xáo nguyên liệu gồm cả hai nửa đĩa đôi, chỉ di chuyển đĩa đơn và giữ nắp cùng băng theo vị trí; âm booster phát khi bắt đầu đổi chỗ.
         private IEnumerator Shuffle(ShuffleBooster settings)
         {
             if (!CollectShuffleSpots(out List<Vector2Int> spots, out List<Food> dishes))
@@ -1505,6 +1508,7 @@ namespace FoodPop
                 dish.HideCountBadge();
             }
             List<int> order = MakeShuffledOrder(spots, dishes, spotHidden, spotFrozen);
+            IngameSoundManager.Instance?.PlayBooster(BoosterType.Shuffle);
             yield return SwapDishes(spots, dishes, order, settings);
 
             foreach (Food dish in dishes)

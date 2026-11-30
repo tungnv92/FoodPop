@@ -15,16 +15,19 @@ namespace FoodPop
         [SerializeField] private SpriteRenderer[] props = new SpriteRenderer[0];
         [Tooltip("Các hệ hạt được bật/tắt bằng Animation Event.")]
         [SerializeField] private ParticleSystem[] particles = new ParticleSystem[0];
+        [Tooltip("Âm thanh phát khi bắt đầu hoạt cảnh chế biến (ví dụ rắc muối); để trống thì không phát.")]
+        [SerializeField] private AudioClip preparationSound;
 
         private bool completed;
 
-        // EN: Play the preparation state and wait for its completion Animation Event before serving.
-        // VI: Phát state chế biến và chờ Animation Event hoàn tất trước khi phục vụ.
+        // EN: Play the preparation state with its sound and wait for its completion Animation Event before serving.
+        // VI: Phát state chế biến kèm âm thanh và chờ Animation Event hoàn tất trước khi phục vụ.
         public override IEnumerator Play()
         {
             completed = false;
             animator.enabled = true;
             animator.Play(preparationState, 0, 0f);
+            IngameSoundManager.Instance?.PlayDishPreparation(preparationSound);
             while (!completed) yield return null;
         }
 

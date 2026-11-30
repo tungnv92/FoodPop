@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace FoodPop
@@ -26,8 +25,10 @@ namespace FoodPop
             }
         }
 
-        [Tooltip("AudioSource dùng để phát mọi hiệu ứng âm thanh (gắn cùng GameObject).")]
+        [Tooltip("AudioSource phát hiệu ứng âm thanh ở cao độ gốc (gắn cùng GameObject).")]
         [SerializeField] private AudioSource source;
+        [Tooltip("AudioSource riêng cho âm đổi cao độ, để không kéo méo các âm đang ngân ở nguồn chính.")]
+        [SerializeField] private AudioSource pitchedSource;
         [Tooltip("Âm thanh khi nhấn nút trên giao diện cài đặt.")]
         [SerializeField] private AudioClip clickSound;
 
@@ -46,6 +47,8 @@ namespace FoodPop
         [SerializeField] private AudioClip newItemUnlockedSound;
         [Tooltip("Âm thanh thắng màn.")]
         [SerializeField] private AudioClip gameWinSound;
+        [Tooltip("Âm lượng tiếng thắng màn (1 = mức gốc của clip; clip gốc nhỏ nên mặc định gấp đôi).")]
+        [Range(0f, 3f)] [SerializeField] private float gameWinVolume = 2f;
         [Tooltip("Âm thanh thua màn.")]
         [SerializeField] private AudioClip gameFailedSound;
         [Tooltip("Âm thanh hồi sinh thành công.")]
@@ -58,24 +61,22 @@ namespace FoodPop
         [Tooltip("Độ lệch cao độ ngẫu nhiên của âm thanh phóng.")]
         [Range(0f, 0.3f)] [SerializeField] private float dishLaunchPitchJitter = 0.08f;
 
-        [Header("Món rơi xuống slot")]
-        [Tooltip("Âm thanh khi một phần nguyên liệu chạm slot băng chuyền.")]
+        [Header("Món chế biến xong rơi xuống slot")]
+        [Tooltip("Âm thanh khi nguyên liệu đã chế biến xong rơi trở lại slot băng chuyền (không phát khi rơi từ board).")]
         [SerializeField] private AudioClip foodLandSound;
         [Range(0f, 1f)] [SerializeField] private float foodLandVolume = 1f;
         [Tooltip("Khoảng cao độ ngẫu nhiên của tiếng chạm (1 = cao độ gốc).")]
         [SerializeField] private Vector2 foodLandPitchRange = new Vector2(0.85f, 1.2f);
-        [Tooltip("Độ chênh cao độ tối thiểu giữa các phần của cùng một đĩa.")]
-        [Range(0f, 0.15f)] [SerializeField] private float minPortionPitchGap = 0.06f;
 
         [Header("Đầu bếp chặt (tiếng riêng từng món nằm trong FoodIconConfig)")]
         [Range(0f, 1f)] [SerializeField] private float chopVolume = 0.7f;
         [Range(0f, 0.3f)] [SerializeField] private float chopPitchJitter = 0.1f;
-        [Tooltip("Âm thanh khi món sơ chế xong.")]
-        [SerializeField] private AudioClip preparedSound;
-        [Range(0f, 1f)] [SerializeField] private float preparedVolume = 0.8f;
 
         [Header("Phục vụ khách")]
-        [Tooltip("Âm thanh khi món chạm thẻ order của khách.")]
+        [Tooltip("Âm thanh khi món rời băng chuyền bay lên order.")]
+        [SerializeField] private AudioClip serveLaunchSound;
+        [Range(0f, 1f)] [SerializeField] private float serveLaunchVolume = 1f;
+        [Tooltip("Âm thanh chung khi nguyên liệu đáp xuống khay khách; không phát nếu nguyên liệu đó hoàn thành món.")]
         [SerializeField] private AudioClip serveSound;
         [Range(0f, 1f)] [SerializeField] private float serveVolume = 0.6f;
         [Tooltip("Khoảng cách tối thiểu (giây) giữa hai lần phát tiếng phục vụ.")]
@@ -83,12 +84,31 @@ namespace FoodPop
         [Tooltip("Các tiếng phục vụ liên tiếp trong khoảng này (giây) thành một chuỗi cao dần và nhỏ dần.")]
         [Min(0f)] [SerializeField] private float serveComboWindow = 0.5f;
         [Range(0f, 0.2f)] [SerializeField] private float serveComboPitchStep = 0.06f;
+        [Tooltip("Âm thanh khi ghép xong một món tại ô khay, phát cùng hiệu ứng nổ sao.")]
+        [SerializeField] private AudioClip dishAssembledSound;
+        [Range(0f, 1f)] [SerializeField] private float dishAssembledVolume = 0.5f;
+        [Tooltip("Âm thanh khi một món trên thẻ order (menu) hoàn thành và hiện dấu tích.")]
+        [SerializeField] private AudioClip dishDoneSound;
+        [Range(0f, 1f)] [SerializeField] private float dishDoneVolume = 1f;
         [Tooltip("Âm thanh khách vui khi nhận đủ order.")]
         [SerializeField] private AudioClip customerHappySound;
         [Range(0f, 1f)] [SerializeField] private float customerHappyVolume = 0.9f;
 
+        [Header("Booster (âm lượng 1 = mức gốc của clip)")]
+        [Tooltip("Âm thanh khi booster PickupHand mở lượt chọn đĩa.")]
+        [SerializeField] private AudioClip pickupBoosterSound;
+        [Range(0f, 3f)] [SerializeField] private float pickupBoosterVolume = 0.9f;
+        [Tooltip("Âm thanh khi booster CleanBrush (và lượt dọn hồi sinh) bắt đầu dọn băng chuyền.")]
+        [SerializeField] private AudioClip cleanBoosterSound;
+        [Range(0f, 3f)] [SerializeField] private float cleanBoosterVolume = 1.6f;
+        [Tooltip("Âm thanh khi booster Shuffle bắt đầu đổi chỗ các đĩa.")]
+        [SerializeField] private AudioClip shuffleBoosterSound;
+        [Range(0f, 3f)] [SerializeField] private float shuffleBoosterVolume = 2.5f;
+        [Tooltip("Âm thanh khi booster AutoComplete bắt đầu gom nguyên liệu vào ngôi sao.")]
+        [SerializeField] private AudioClip autoCompleteBoosterSound;
+        [Range(0f, 3f)] [SerializeField] private float autoCompleteBoosterVolume = 2f;
+
         private static IngameSoundManager instance;
-        private readonly List<float> dishPitches = new List<float>();
         private float lastServeTime = -10f;
         private int serveCombo;
 
@@ -116,34 +136,18 @@ namespace FoodPop
                 instance = null;
         }
 
-        // EN: A dish was picked from the board: plays the launch whoosh and starts a new set of portion pitches.
-        // VI: Một đĩa vừa được chọn từ board: phát tiếng phóng và bắt đầu bộ cao độ mới cho các phần của đĩa.
+        // EN: A dish was picked from the board: plays the launch whoosh.
+        // VI: Một đĩa vừa được chọn từ board: phát tiếng phóng.
         public void PlayDishLaunch()
         {
-            dishPitches.Clear();
             Play(dishLaunchSound, dishLaunchVolume, 1f + Random.Range(-dishLaunchPitchJitter, dishLaunchPitchJitter));
         }
 
-        // EN: Reserves a random landing pitch for the next portion of the current dish, kept at least minPortionPitchGap away from its other portions.
-        // VI: Giữ một cao độ chạm ngẫu nhiên cho phần tiếp theo của đĩa hiện tại, cách các phần khác ít nhất minPortionPitchGap.
-        public float NextPortionPitch()
+        // EN: A prepared ingredient dropped back onto its conveyor slot: plays the landing sound at a random pitch.
+        // VI: Nguyên liệu đã chế biến rơi trở lại slot băng chuyền: phát tiếng chạm với cao độ ngẫu nhiên.
+        public void PlayFoodLand()
         {
-            float pitch = 1f;
-            for (int attempt = 0; attempt < 8; attempt++)
-            {
-                pitch = Random.Range(foodLandPitchRange.x, foodLandPitchRange.y);
-                if (IsFarFromDishPitches(pitch))
-                    break;
-            }
-            dishPitches.Add(pitch);
-            return pitch;
-        }
-
-        // EN: A portion landed on its slot: plays the light pop at the pitch reserved for it.
-        // VI: Một phần nguyên liệu chạm slot: phát tiếng pop nhẹ với cao độ đã giữ cho nó.
-        public void PlayFoodLand(float pitch)
-        {
-            Play(foodLandSound, foodLandVolume, pitch);
+            Play(foodLandSound, foodLandVolume, Random.Range(foodLandPitchRange.x, foodLandPitchRange.y));
         }
 
         // EN: One knife chop on a food: plays one of the food's own chop sounds from FoodIconConfig.
@@ -163,17 +167,26 @@ namespace FoodPop
             Play(IngameConfig.Instance.FoodIcons.GetChopSound(type), chopVolume, 1f + Random.Range(-chopPitchJitter, chopPitchJitter));
         }
 
-        // EN: A food finished its preparation.
-        // VI: Một món vừa sơ chế xong.
-        public void PlayPrepared()
+        // EN: A food left the conveyor and started flying to a customer's order.
+        // VI: Một món rời băng chuyền và bắt đầu bay lên order của khách.
+        public void PlayServeLaunch()
         {
-            Play(preparedSound, preparedVolume, 1f + Random.Range(-0.05f, 0.05f));
+            Play(serveLaunchSound, serveLaunchVolume, 1f);
         }
 
-        // EN: A food reached a customer's order card: plays at most once per serveSoundInterval, and close pops form a combo that rises in pitch and softens.
-        // VI: Một món tới thẻ order của khách: phát tối đa một lần mỗi serveSoundInterval, các tiếng sát nhau thành chuỗi cao dần và nhỏ dần.
-        public void PlayServe()
+        // EN: A food landed on a customer's tray: plays its own serve sound from FoodIconConfig when set; otherwise, unless this food completes its dish (only the completion sound plays then), the shared one plays at most once per serveSoundInterval, and close pops form a combo that rises in pitch and softens.
+        // VI: Một món đáp xuống khay khách: phát tiếng riêng trong FoodIconConfig nếu có; nếu không, trừ khi nguyên liệu này hoàn thành món (lúc đó chỉ phát tiếng hoàn thành), tiếng chung phát tối đa một lần mỗi serveSoundInterval, các tiếng sát nhau thành chuỗi cao dần và nhỏ dần.
+        public void PlayServe(FoodType type, bool completesDish)
         {
+            FoodIconConfig icons = IngameConfig.Instance.FoodIcons;
+            AudioClip ownSound = icons != null ? icons.GetServeSound(type) : null;
+            if (ownSound != null)
+            {
+                Play(ownSound, serveVolume, 1f);
+                return;
+            }
+            if (completesDish)
+                return;
             float now = Time.time;
             float sinceLast = now - lastServeTime;
             if (sinceLast < serveSoundInterval)
@@ -183,11 +196,45 @@ namespace FoodPop
             Play(serveSound, serveVolume / (1f + 0.15f * serveCombo), 1f + serveComboPitchStep * serveCombo);
         }
 
+        // EN: A dish on the tray started its own preparation animation (e.g. salt sprinkling): plays the sound assigned on that dish.
+        // VI: Một món trên khay bắt đầu hoạt cảnh chế biến riêng (ví dụ rắc muối): phát âm thanh gán trên món đó.
+        public void PlayDishPreparation(AudioClip clip)
+        {
+            Play(clip, 1f, 1f);
+        }
+
+        // EN: A dish was assembled on its tray slot (same moment as its star burst).
+        // VI: Một món vừa ghép xong tại ô khay (cùng lúc với hiệu ứng nổ sao của món).
+        public void PlayDishAssembled()
+        {
+            Play(dishAssembledSound, dishAssembledVolume, 1f);
+        }
+
+        // EN: One dish on the order card (menu) was completed and its checkmark pops.
+        // VI: Một món trên thẻ order (menu) vừa hoàn thành và dấu tích nảy lên.
+        public void PlayDishDone()
+        {
+            Play(dishDoneSound, dishDoneVolume, 1f);
+        }
+
         // EN: A customer received the whole order.
         // VI: Một khách đã nhận đủ order.
         public void PlayCustomerHappy()
         {
             Play(customerHappySound, customerHappyVolume, 1f);
+        }
+
+        // EN: A booster reached its audible moment (selection opened, cleaning, swapping or gathering started).
+        // VI: Một booster tới thời điểm phát âm (mở lượt chọn, bắt đầu dọn, đổi chỗ hoặc gom nguyên liệu).
+        public void PlayBooster(BoosterType type)
+        {
+            switch (type)
+            {
+                case BoosterType.PickupHand: Play(pickupBoosterSound, pickupBoosterVolume, 1f); break;
+                case BoosterType.CleanBrush: Play(cleanBoosterSound, cleanBoosterVolume, 1f); break;
+                case BoosterType.Shuffle: Play(shuffleBoosterSound, shuffleBoosterVolume, 1f); break;
+                case BoosterType.AutoComplete: Play(autoCompleteBoosterSound, autoCompleteBoosterVolume, 1f); break;
+            }
         }
 
         // EN: Plays the authored UI click on the shared sound-effects source, including while time is paused.
@@ -197,8 +244,8 @@ namespace FoodPop
             Play(clickSound, 1f, 1f);
         }
 
-        // EN: Plays the authored sound for one concrete UI or level outcome through the shared muted effects source.
-        // VI: Phát âm thanh đã gán cho một sự kiện UI hoặc kết quả màn qua nguồn hiệu ứng chung có mute.
+        // EN: Plays the authored sound for one concrete UI or level outcome through the shared muted effects source; the win sound uses its own volume.
+        // VI: Phát âm thanh đã gán cho một sự kiện UI hoặc kết quả màn qua nguồn hiệu ứng chung có mute; tiếng thắng màn dùng âm lượng riêng.
         public void PlayEvent(Event soundEvent)
         {
             AudioClip clip = soundEvent switch
@@ -214,7 +261,7 @@ namespace FoodPop
                 Event.Revive => reviveSound,
                 _ => null
             };
-            Play(clip, 1f, 1f);
+            Play(clip, soundEvent == Event.GameWin ? gameWinVolume : 1f, 1f);
         }
 
         // EN: Clears the static singleton when entering Play Mode, including when domain reload is disabled.
@@ -225,26 +272,19 @@ namespace FoodPop
             instance = null;
         }
 
-        // EN: Plays one clip once at the given volume and pitch.
-        // VI: Phát một clip một lần với âm lượng và cao độ đã cho.
+        // EN: Plays one clip once at the given volume and pitch; a changed pitch goes through its own source because a source pitch also bends every sound still ringing on it.
+        // VI: Phát một clip một lần với âm lượng và cao độ đã cho; âm đổi cao độ đi qua nguồn riêng vì cao độ của nguồn kéo méo cả những âm đang ngân trên nguồn đó.
         private void Play(AudioClip clip, float volume, float pitch)
         {
             if (clip == null || source == null)
                 return;
-            source.pitch = pitch;
-            source.PlayOneShot(clip, volume);
-        }
-
-        // EN: True when the pitch differs enough from every pitch already used by the current dish.
-        // VI: True khi cao độ đủ khác mọi cao độ đã dùng cho đĩa hiện tại.
-        private bool IsFarFromDishPitches(float pitch)
-        {
-            foreach (float used in dishPitches)
+            if (Mathf.Approximately(pitch, 1f))
             {
-                if (Mathf.Abs(used - pitch) < minPortionPitchGap)
-                    return false;
+                source.PlayOneShot(clip, volume);
+                return;
             }
-            return true;
+            pitchedSource.pitch = pitch;
+            pitchedSource.PlayOneShot(clip, volume);
         }
     }
 }
