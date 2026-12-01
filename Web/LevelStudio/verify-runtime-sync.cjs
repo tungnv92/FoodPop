@@ -21,5 +21,5 @@ sim=create([1,2],1,1,1,.5);sim.update(.6);assert.equal(sim.customers[0].timeLeft
 sim=create([1],1,1,0,.1);sim.update(1);assert.equal(sim.failed,null,'Normal customer has no timer');
 sim=create([1,1,2],1,1);occupy(sim,0);assert(sim.pick(0));assert.equal(sim.customers[0].dishes[0].missing.filter(x=>x===1).length,1);assert(sim.chefItem.direct);sim.update(4);assert.equal(sim.customers[0].dishes[0].arrived.length,1);
 assert.equal(create().actionDuration(18),2);assert.equal(create().actionDuration(1),1.8333);
-const spine=JSON.parse(fs.readFileSync('public/studio/spine/chef-v3/Chef.json'));for(const action of Object.values(catalog.gameplay.actions))assert(spine.animations[action.name]);
+const spine=JSON.parse(fs.readFileSync('public/studio/spine/chef-v4/Chef.json'));for(const action of Object.values(catalog.gameplay.actions))assert(spine.animations[action.name]);
 console.log('PASS:',checks,'capacity boundaries; direct reservation, base-first overflow, raw priority anywhere, landing delay, local timer/pause, repeated base, animation mapping.');
