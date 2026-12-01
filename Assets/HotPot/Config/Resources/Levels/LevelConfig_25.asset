@@ -926,13 +926,23 @@ MonoBehaviour:
             guid: 6d90f7cfb81e9a04cbaec91f85595bc7
             fileID: 8544356767161410794
             type: 3
-    - customerType: 0
-      timeServe: 30
+    - customerType: 2
+      timeServe: 60
       ingredientOrders:
-        - ingredients: 010000000c0000000d000000100000001800000009000000
+        - ingredients: 010000000c00000018000000
           dish:
-            guid: a9da2ca0c3be919a7d87a2fa7018ef95
-            fileID: 4572194267381310745
+            guid: f2897a470a78ed12e206d33dcb6c9b1a
+            fileID: 5898570424864599563
+            type: 3
+        - ingredients: 010000000a00000018000000
+          dish:
+            guid: 9bee251c3aa1b413c87d5ad2a58121a0
+            fileID: 7156719574618328860
+            type: 3
+        - ingredients: '010000000400000018000000'
+          dish:
+            guid: 589b61b83f9236e2cda013abd5c427a2
+            fileID: 3170917456764034489
             type: 3
     - customerType: 0
       timeServe: 30
@@ -955,7 +965,7 @@ MonoBehaviour:
             guid: 269b9a091a9867b46ab9d5b4d864ac0f
             fileID: 8544356767161410794
             type: 3
-    - customerType: 1
+    - customerType: 0
       timeServe: 45
       ingredientOrders:
         - ingredients: 010000000600000010000000090000000d00000018000000
@@ -963,8 +973,8 @@ MonoBehaviour:
             guid: 30652611c5ad56666e926b82c0d3c049
             fileID: 2139835455191696249
             type: 3
-    - customerType: 2
-      timeServe: 30
+    - customerType: 0
+      timeServe: 60
       ingredientOrders:
         - ingredients: '1600000017000000'
           dish:
@@ -984,20 +994,10 @@ MonoBehaviour:
     - customerType: 0
       timeServe: 30
       ingredientOrders:
-        - ingredients: 010000000c00000018000000
+        - ingredients: 010000000c0000000d000000100000001800000009000000
           dish:
-            guid: f2897a470a78ed12e206d33dcb6c9b1a
-            fileID: 5898570424864599563
-            type: 3
-        - ingredients: 010000000a00000018000000
-          dish:
-            guid: 9bee251c3aa1b413c87d5ad2a58121a0
-            fileID: 7156719574618328860
-            type: 3
-        - ingredients: '010000000400000018000000'
-          dish:
-            guid: 589b61b83f9236e2cda013abd5c427a2
-            fileID: 3170917456764034489
+            guid: a9da2ca0c3be919a7d87a2fa7018ef95
+            fileID: 4572194267381310745
             type: 3
   useUnifiedCustomerQueue: true
   levelNumber: 25

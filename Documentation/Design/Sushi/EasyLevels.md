@@ -19,3 +19,11 @@ Mỗi màn100 lượt chính +100seed mới mỗi bot, tổng2000record đo lạ
 AssetUnitygiữ.metadataGUID4Easycũ; Easy10mớiđượcUnitytạo.meta. Import cả5thànhcông vàMCPkiểmHard.ForRetry(2) trảđúngEasy. Assert mọiassetlevel khác (Hard/Normal/Map2) hashkhôngđổi. Chưa chơi trực tiếp5màn trongUnity. Xuấtweb từHardgốc giữ metadataweb, áp đúngquytắc khách/board; lưu10Easyv1,15v3,20v6,25v5,30v6. Reload65level,export5bảnservervàso chínhxácboard/customerQueue; ordersemanticweb/Unitykhớp.
 
 [Biểu đồ vàthua theo khách](../../../output/Map1EasyRevision/report.html); report-data.json chứa mọi lượt vàcặp khách đangphục vụ. Kháchchính làkhách đếntrước hoặc hếtgiờ khi thua, khôngchứngminh nguyênnhân duynhất.
+
+## 15_Easy — đổi thứ tự khách và thời gian Shipper, 01/12/2026
+
+Trong Unity và web v4: đổi chỗ khách 8 với khách 11, Shipper lên vị trí 8 và `timeServe` tăng từ 45 lên 60 s. Board và order từng khách giữ nguyên. Bảng trên (11 / 45s, 98% / 93%) là số đo bản cũ, chưa đo lại; chưa chơi thử trong Unity. Bản Hard 15 đổi cùng thứ tự và Shipper cũng 60 s.
+
+## 20_Easy, 25_Easy, 30_Easy — loại khách, 01/12/2026
+
+Unity khớp web 20_Easy v9, 25_Easy v6, 30_Easy v7. 20_Easy: Shipper 60 s ở khách 12 (trước là khách 13, 45 s). **25_Easy không còn Shipper**, nên quy tắc cả 5 màn có một Shipper ở trên không còn đúng cho màn này. 30_Easy: Shipper khách 10 tăng từ 45 lên 60 s. Board và order giữ nguyên; số đo bot ở trên là bản cũ, chưa đo lại.
