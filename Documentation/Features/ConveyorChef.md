@@ -41,7 +41,7 @@ Sau khi `DishPickBatch.TryFill` giữ đủ slot và chốt chi phí, `ChefManag
 | Trường hợp | Kết quả |
 | --- | --- |
 | N ≤ S | Mọi phần vào băng (luồng thường, có thể kèm `TryPreparePicked`) |
-| N = S + 1 | Chỉ khi đầu bếp rảnh và có order nhận ngay một phần → phần đó đi thẳng tới order |
+| N = S + 1 | Chỉ khi đầu bếp rảnh và có order nhận ngay một phần **cần sơ chế** (món `skipPreparation` không được đi thẳng, kết quả `NoCustomerNeed`) → phần đó đi thẳng tới order |
 | N > S + 1, hoặc dư 1 nhưng sai nguyên liệu / đầu bếp bận | Không lấy (Result: `InsufficientCapacity`, `ChefUnavailable`, `NoCustomerNeed`, `InvalidGroup`) |
 
 **Đi thẳng tới order:** `DirectServeReservation` giữ đúng một nhu cầu bằng `DishProgress.Reserve` (theo luật đế và incoming); batch giữ N−1 slot cho phần còn lại. Lỗi điền/thanh toán → nhả slot và hủy giữ chỗ. Chốt xong `ChefManager.BeginDirectPreparation` bay sprite nguồn tới thớt, sơ chế, rồi `ServingFood.LaunchBoosterServe` giao tới đúng order — không tạo slot ảo, không trả về băng. `IsBusy` và `HasPendingService` tính cả lượt giữ này; cancel/replay/disable nhả nhu cầu chưa gửi.
@@ -60,3 +60,13 @@ Bản mô phỏng web của băng/đầu bếp: [LevelStudioWeb.md](LevelStudioW
 - Bộ Spine hiện có 22 animation. So với HEAD có thêm Boil_Shrimp, Grill_Eel và Slice_CrabStick; Shrimp/Unagi đã được gán sẵn trong working tree trước lần cập nhật này.
 - Thêm `Assets/HotPot/Animations/Chef/Chef_Slice_CrabStick.asset` cùng `.meta`, dùng chung Chef_SkeletonData; đổi riêng CrabStick (FoodType 5) từ Slice_Tuna sang Slice_CrabStick trong HotPotDemo và scene đang mở. Giữ nguyên 24 mapping khác, kể cả Shrimp/Unagi.
 - Unity Edit Mode đã xác nhận GetPreparationAnimationName(CrabStick) trả Slice_CrabStick và GetPreparationDuration trả 1,7667 giây. Chưa kiểm tra trọn lượt sơ chế trong Play Mode; không thay đổi script runtime hoặc lưu các chỉnh sửa scene ngoài mapping này.
+
+## Nước lẩu HotPot — 26/11/2026
+
+Sáu nước lẩu map 2 (FoodType 28–33) đã có mapping riêng trong HotPotDemo tới PourTea, thời lượng 2 giây. Raw là bình rót thủy tinh, Prepared là nồi lẩu. Đây là dùng tạm animation rót hiện có; không đổi mapping của nguyên liệu Sushi. Đã xác nhận GetPreparationAnimationName/Duration trong Edit Mode; chưa Play Mode trọn lượt.
+
+16 topping Map2_ (ID34–49) đã gán animation sơ chế từ bộ clip hiện có trong HotPotDemo. Tôm/cá hồi/thanh cua dùng clip tương ứng map 1; các loại còn lại dùng clip cắt hoặc gà có sẵn. Đã kiểm tra thời lượng mọi mapping dương trong Edit Mode, chưa Play Mode toàn luồng.
+
+
+Trái cây Map2_Watermelon/Orange/Pineapple (50–52) dùng tạm PourTea khi chuyển sang ly nước ép không đá; chưa có animation máy ép riêng. Map2_Ice (53) có skipPreparation nên không cần mapping đầu bếp.
+

@@ -19,15 +19,15 @@ namespace FoodPop
         {
             Result.InsufficientCapacity => "tổng phần của nhóm vượt số slot trống cộng một phần đi thẳng",
             Result.ChefUnavailable => "thiếu một slot nhưng đầu bếp chưa thể nhận phần đi thẳng",
-            Result.NoCustomerNeed => "thiếu một slot và không order nào nhận được phần dư",
+            Result.NoCustomerNeed => "thiếu một slot và không có phần dư nào cần sơ chế được order nhận",
             Result.InvalidGroup => "nhóm đĩa hoặc dữ liệu nguyên liệu không hợp lệ",
             _ => null
         };
 
         private readonly List<Food> members = new List<Food>();
 
-        // EN: Distinguish full belt allocation, one direct portion and every rejection without changing gameplay.
-        // VI: Phân biệt đủ chỗ trên băng, một phần đi thẳng và từng lý do từ chối mà không đổi gameplay.
+        // EN: Distinguish full belt allocation, one direct portion that needs the chef and every rejection without changing gameplay.
+        // VI: Phân biệt đủ chỗ trên băng, một phần đi thẳng cần đầu bếp sơ chế và từng lý do từ chối mà không đổi gameplay.
         public static DishPickPlan Evaluate(IReadOnlyList<Food> dishes, int emptySlots, ChefManager chef, CustomerManager customers)
         {
             var plan = new DishPickPlan { Outcome = Result.InvalidGroup };
@@ -46,12 +46,12 @@ namespace FoodPop
             if (plan.Outcome != Result.NoCustomerNeed) return plan;
             foreach (Food dish in plan.members)
             {
-                if (dish.amount > 0 && customers.TryFindCustomer(dish.foodType))
+                if (dish.amount > 0 && CanGoDirect(dish.foodType, customers))
                 {
                     plan.DirectDish = dish;
                     plan.DirectType = dish.foodType;
                 }
-                else if (dish.SecondAmount > 0 && customers.TryFindCustomer(dish.SecondFoodType))
+                else if (dish.SecondAmount > 0 && CanGoDirect(dish.SecondFoodType, customers))
                 {
                     plan.DirectDish = dish;
                     plan.DirectType = dish.SecondFoodType;
@@ -73,6 +73,13 @@ namespace FoodPop
             if (portions - emptySlots > 1) return Result.InsufficientCapacity;
             if (!chefAvailable) return Result.ChefUnavailable;
             return orderAccepts ? Result.DirectToOrder : Result.NoCustomerNeed;
+        }
+
+        // EN: Only an ingredient the chef must prepare and a customer accepts now may take the direct chef-to-order route.
+        // VI: Chỉ nguyên liệu cần đầu bếp sơ chế và đang có khách nhận mới được đi thẳng qua đầu bếp tới order.
+        private static bool CanGoDirect(FoodType type, CustomerManager customers)
+        {
+            return IngameConfig.Instance.FoodIcons.NeedsPreparation(type) && customers.TryFindCustomer(type);
         }
     }
 }

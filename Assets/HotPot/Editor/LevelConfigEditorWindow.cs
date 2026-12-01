@@ -38,7 +38,11 @@ namespace FoodPop
         private static readonly string[] VietnameseNames =
         {
             "Không có", "Cơm sushi", "Cá hồi", "Cá ngừ", "Tôm", "Thanh cua", "Trứng cuộn",
-            "Dưa leo", "Trứng cá hồi", "Lươn", "Bạch tuộc", "Rong biển", "Sò điệp", "Nước tương", "Gừng ngâm", "Wasabi", "Lá trà", "Đá", "Edamame", "Muối", "Đùi gà", "Sốt teriyaki", "Bơ", "Gà viên", "Cánh gà", "Ức gà"
+            "Dưa leo", "Trứng cá hồi", "Lươn", "Bạch tuộc", "Rong biển", "Sò điệp", "Nước tương", "Gừng ngâm", "Wasabi", "Lá trà", "Đá", "Edamame", "Muối", "Đùi gà", "Sốt teriyaki", "Bơ", "Gà viên", "Cánh gà", "Ức gà",
+            "Lẩu Mala", "Lẩu cà chua", "Lẩu nấm", "Lẩu xương", "Lẩu Thái", "Lẩu gà",
+            "Bò", "Tôm", "Cá hồi", "Mực", "Há cảo tôm", "Cá viên", "Xúc xích", "Đậu hũ chiên",
+            "Nấm kim châm", "Nấm hương", "Cải thìa", "Bắp", "Thịt gà", "Bông cải xanh", "Thanh cua", "Mì udon",
+            "Dưa hấu", "Cam", "Dứa", "Đá map 2"
         };
 
         // Display names such as "Salmon (Cá hồi)": original enum name first, Vietnamese in brackets.
@@ -97,6 +101,24 @@ namespace FoodPop
             RefreshDraftStatus();
         }
 
+        // EN: Follows another selected source asset, asking before discarding an edited draft.
+        // VI: Chuyển theo asset nguồn được chọn, hỏi trước khi bỏ bản nháp đang chỉnh.
+        private void OnSelectionChange()
+        {
+            if (Selection.activeObject is LevelConfig selected && selected != sourceLevel)
+            {
+                SetLevel(selected);
+                Repaint();
+            }
+        }
+
+        // EN: Drops the dish-prefab cache so prefabs added, removed or edited in the project show up in the picker.
+        // VI: Xóa cache prefab món để prefab vừa thêm, xóa hoặc sửa trong project hiện trong bộ chọn.
+        private void OnProjectChange()
+        {
+            dishPrefabs = null;
+        }
+
         // EN: Removes the Undo listener while keeping the serialized draft available across script reloads.
         // VI: Gỡ theo dõi Undo, giữ bản nháp đã tuần tự hóa để khôi phục sau khi tải lại script.
         private void OnDisable()
@@ -150,56 +172,6 @@ namespace FoodPop
             return names;
         }
 
-        // EN: Loads an asset into an isolated draft after confirming any unsaved edits may be discarded.
-        // VI: Nạp asset thành bản nháp độc lập sau khi xác nhận được phép bỏ các chỉnh sửa chưa lưu.
-        private void SetLevel(LevelConfig target, bool discardConfirmed = false)
-        {
-            if (!discardConfirmed && !ConfirmDiscardDraft())
-                return;
-            ReleaseDraft();
-            sourceLevel = target;
-            CreateDraft(target);
-            int number = target != null ? ParseLevelNumber(target.name) : -1;
-            if (number > 0)
-                levelNumberInput = number;
-        }
-
-        // EN: Requires an explicit discard choice before reloading or switching away from an edited draft.
-        // VI: Yêu cầu chọn bỏ thay đổi rõ ràng trước khi tải lại hoặc chuyển khỏi bản nháp đang chỉnh.
-        private bool ConfirmDiscardDraft()
-        {
-            RefreshDraftStatus();
-            return !hasUnsavedChanges || EditorUtility.DisplayDialog("Thay đổi chưa lưu",
-                "Bỏ các thay đổi chưa lưu và nạp dữ liệu level? Asset chỉ được cập nhật khi bấm Lưu.", "Bỏ thay đổi", "Tiếp tục chỉnh");
-        }
-
-        // EN: Tracks draft changes against its saved snapshot for the window's unsaved indicator and close dialog.
-        // VI: So sánh bản nháp với mốc đã lưu để hiển thị dấu chưa lưu và hộp thoại khi đóng cửa sổ.
-        private void RefreshDraftStatus()
-        {
-            bool changed = level != null && EditorJsonUtility.ToJson(level) != savedDraftJson;
-            if (hasUnsavedChanges != changed)
-            {
-                hasUnsavedChanges = changed;
-                Repaint();
-            }
-        }
-
-        // EN: Disposes draft serialization and its Undo history without touching the source asset.
-        // VI: Giải phóng dữ liệu tuần tự hóa và lịch sử Undo của bản nháp mà không tác động asset nguồn.
-        private void ReleaseDraft()
-        {
-            pendingAction = null;
-            serialized?.Dispose();
-            serialized = null;
-            if (level != null && !EditorUtility.IsPersistent(level))
-            {
-                Undo.ClearUndo(level);
-                DestroyImmediate(level);
-            }
-            level = null;
-        }
-
         // EN: Clones the source into an editable unsaved object, isolating serialized fields and Undo from the asset.
         // VI: Sao chép nguồn thành đối tượng chưa lưu có thể chỉnh, tách field tuần tự hóa và Undo khỏi asset.
         private void CreateDraft(LevelConfig target)
@@ -215,12 +187,16 @@ namespace FoodPop
             RefreshDraftStatus();
         }
 
-        // EN: Reads the trailing number of an asset name (LevelConfig_07 -> 7); returns -1 when there is none.
-        // VI: Đọc số ở cuối tên asset (LevelConfig_07 -> 7); trả về -1 nếu không có.
-        private static int ParseLevelNumber(string assetName)
+        // EN: Tracks draft changes against its saved snapshot for the window's unsaved indicator and close dialog.
+        // VI: So sánh bản nháp với mốc đã lưu để hiển thị dấu chưa lưu và hộp thoại khi đóng cửa sổ.
+        private void RefreshDraftStatus()
         {
-            Match match = Regex.Match(assetName ?? string.Empty, @"(\d+)$");
-            return match.Success && int.TryParse(match.Groups[1].Value, out int number) ? number : -1;
+            bool changed = level != null && EditorJsonUtility.ToJson(level) != savedDraftJson;
+            if (hasUnsavedChanges != changed)
+            {
+                hasUnsavedChanges = changed;
+                Repaint();
+            }
         }
 
         // EN: Removes NotEditable from restored drafts and normalizes snapshot flags without discarding unsaved field changes.
@@ -232,34 +208,6 @@ namespace FoodPop
             level.hideFlags = DraftHideFlags;
             if (!string.IsNullOrEmpty(savedDraftJson))
                 savedDraftJson = Regex.Replace(savedDraftJson, "\"m_ObjectHideFlags\"\\s*:\\s*\\d+", "\"m_ObjectHideFlags\":" + (int)DraftHideFlags);
-        }
-
-        // EN: Refreshes serialized draft fields and repaint after Undo/Redo, including when the draft remains dirty.
-        // VI: Làm mới field tuần tự hóa và vẽ lại sau Undo/Redo, kể cả khi bản nháp vẫn có thay đổi chưa lưu.
-        private void OnDraftUndoRedo()
-        {
-            serialized?.Update();
-            RefreshDraftStatus();
-            Repaint();
-        }
-
-        // EN: Commits the draft to its source only on an explicit save and saves only that asset.
-        // VI: Chỉ ghi bản nháp vào nguồn khi lưu rõ ràng và chỉ lưu asset đó.
-        private void SaveDraft()
-        {
-            if (sourceLevel == null || level == null)
-                return;
-            serialized?.ApplyModifiedProperties();
-            string sourceName = sourceLevel.name;
-            HideFlags sourceFlags = sourceLevel.hideFlags;
-            EditorUtility.CopySerialized(level, sourceLevel);
-            sourceLevel.name = sourceName;
-            sourceLevel.hideFlags = sourceFlags;
-            EditorUtility.SetDirty(sourceLevel);
-            AssetDatabase.SaveAssetIfDirty(sourceLevel);
-            savedDraftJson = EditorJsonUtility.ToJson(level);
-            RefreshDraftStatus();
-            ShowNotification(new GUIContent("Đã lưu level"));
         }
 
         // EN: Creates the coloured label styles used by the validation table.
@@ -297,6 +245,52 @@ namespace FoodPop
             }
             GUILayout.FlexibleSpace();
             EditorGUILayout.EndHorizontal();
+        }
+
+        // EN: Loads an asset into an isolated draft after confirming any unsaved edits may be discarded.
+        // VI: Nạp asset thành bản nháp độc lập sau khi xác nhận được phép bỏ các chỉnh sửa chưa lưu.
+        private void SetLevel(LevelConfig target, bool discardConfirmed = false)
+        {
+            if (!discardConfirmed && !ConfirmDiscardDraft())
+                return;
+            ReleaseDraft();
+            sourceLevel = target;
+            CreateDraft(target);
+            int number = target != null ? ParseLevelNumber(target.name) : -1;
+            if (number > 0)
+                levelNumberInput = number;
+        }
+
+        // EN: Requires an explicit discard choice before reloading or switching away from an edited draft.
+        // VI: Yêu cầu chọn bỏ thay đổi rõ ràng trước khi tải lại hoặc chuyển khỏi bản nháp đang chỉnh.
+        private bool ConfirmDiscardDraft()
+        {
+            RefreshDraftStatus();
+            return !hasUnsavedChanges || EditorUtility.DisplayDialog("Thay đổi chưa lưu",
+                "Bỏ các thay đổi chưa lưu và nạp dữ liệu level? Asset chỉ được cập nhật khi bấm Lưu.", "Bỏ thay đổi", "Tiếp tục chỉnh");
+        }
+
+        // EN: Disposes draft serialization and its Undo history without touching the source asset.
+        // VI: Giải phóng dữ liệu tuần tự hóa và lịch sử Undo của bản nháp mà không tác động asset nguồn.
+        private void ReleaseDraft()
+        {
+            pendingAction = null;
+            serialized?.Dispose();
+            serialized = null;
+            if (level != null && !EditorUtility.IsPersistent(level))
+            {
+                Undo.ClearUndo(level);
+                DestroyImmediate(level);
+            }
+            level = null;
+        }
+
+        // EN: Reads the trailing number of an asset name (LevelConfig_07 -> 7); returns -1 when there is none.
+        // VI: Đọc số ở cuối tên asset (LevelConfig_07 -> 7); trả về -1 nếu không có.
+        private static int ParseLevelNumber(string assetName)
+        {
+            Match match = Regex.Match(assetName ?? string.Empty, @"(\d+)$");
+            return match.Success && int.TryParse(match.Groups[1].Value, out int number) ? number : -1;
         }
 
         // EN: Back / level number / Load / Next controls for jumping between LevelConfig_NN assets.
@@ -444,70 +438,6 @@ namespace FoodPop
             Selection.activeObject = asset;
         }
 
-        // EN: Rescans dish prefabs and re-links every ingredient group of every customer queue in the draft to the prefab with the same ingredient list (or clears it), then reports how many groups matched; the asset changes only after Save.
-        // VI: Quét lại prefab món và nối lại mọi nhóm nguyên liệu của mọi hàng khách trong bản nháp với prefab có cùng danh sách nguyên liệu (hoặc xoá nếu không có), rồi báo số nhóm khớp; asset chỉ đổi sau khi bấm Lưu.
-        private void UpdateFoodPrefabs()
-        {
-            dishPrefabs = null;
-            int matched = 0;
-            List<string> missing = new List<string>();
-            foreach (string queuePath in new[] { "customerQueue", "leftQueue", "rightQueue" })
-            {
-                SerializedProperty queue = serialized.FindProperty(queuePath);
-                if (queue == null || !queue.isArray)
-                    continue;
-                for (int c = 0; c < queue.arraySize; c++)
-                {
-                    SerializedProperty groups = queue.GetArrayElementAtIndex(c).FindPropertyRelative("ingredientOrders");
-                    for (int g = 0; groups != null && g < groups.arraySize; g++)
-                    {
-                        SerializedProperty group = groups.GetArrayElementAtIndex(g);
-                        LinkMatchingDish(group.FindPropertyRelative("ingredients"));
-                        if (group.FindPropertyRelative("dish").objectReferenceValue != null)
-                            matched++;
-                        else
-                            missing.Add($"{queuePath} · khách {c + 1} · nhóm {g + 1}");
-                    }
-                }
-            }
-            string message = $"Đã gán prefab món cho {matched} nhóm.";
-            if (missing.Count > 0)
-                message += $"\n{missing.Count} nhóm chưa có prefab khớp:\n" + string.Join("\n", missing.GetRange(0, Mathf.Min(15, missing.Count))) + (missing.Count > 15 ? "\n…" : string.Empty);
-            message += "\n\nBấm Lưu để ghi vào asset.";
-            EditorUtility.DisplayDialog("UpdateFoodPrefab", message, "OK");
-        }
-
-        // EN: Sets the group's dish to the first scanned prefab whose ingredient list equals the group's (any order), or clears it when none matches.
-        // VI: Gán món của nhóm bằng prefab quét được đầu tiên có danh sách nguyên liệu bằng của nhóm (thứ tự bất kỳ), hoặc xóa khi không có prefab khớp.
-        private void LinkMatchingDish(SerializedProperty values)
-        {
-            List<FoodType> ingredients = new List<FoodType>(values.arraySize);
-            for (int i = 0; i < values.arraySize; i++) ingredients.Add((FoodType)values.GetArrayElementAtIndex(i).intValue);
-            FinalFoodView match = null;
-            foreach (FinalFoodView prefab in GetDishPrefabs())
-                if (prefab.Matches(ingredients)) { match = prefab; break; }
-            string groupPath = values.propertyPath.Substring(0, values.propertyPath.LastIndexOf('.'));
-            serialized.FindProperty(groupPath + ".dish").objectReferenceValue = match;
-        }
-
-        // EN: Returns (and caches) every prefab under Assets/HotPot whose root has FinalFoodView, sorted by name; the cache resets when the project changes.
-        // VI: Trả về (và cache) mọi prefab trong Assets/HotPot có FinalFoodView ở gốc, sắp theo tên; cache được xóa khi project thay đổi.
-        private List<FinalFoodView> GetDishPrefabs()
-        {
-            if (dishPrefabs != null)
-                return dishPrefabs;
-            dishPrefabs = new List<FinalFoodView>();
-            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { DishPrefabFolder }))
-            {
-                GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
-                FinalFoodView view = asset != null ? asset.GetComponent<FinalFoodView>() : null;
-                if (view != null)
-                    dishPrefabs.Add(view);
-            }
-            dishPrefabs.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
-            return dishPrefabs;
-        }
-
         // EN: Uses 40 percent of the available panel area for customers, with independent scrolling for wider cards.
         // VI: Dành 40 phần trăm vùng panel cho khách hàng, có cuộn riêng để xem thẻ rộng hơn.
         private void DrawCustomerPanel()
@@ -601,8 +531,8 @@ namespace FoodPop
             serialized.FindProperty(arrayPath).DeleteArrayElementAtIndex(index);
         }
 
-        // EN: Shows the group's dish prefab (preview + picker that copies the prefab's ingredients) and its ingredient icons, with a foldout ingredient picker.
-        // VI: Hiện prefab món của nhóm (ảnh xem trước + bộ chọn chép nguyên liệu của prefab) và icon nguyên liệu, kèm bộ chọn nguyên liệu thu gọn.
+        // EN: Shows the dish and ingredient choices belonging to this level's map.
+        // VI: Hiện món và lựa chọn nguyên liệu thuộc map của level hiện tại.
         private void DrawIngredientGroup(SerializedProperty groups, int index)
         {
             SerializedProperty group = groups.GetArrayElementAtIndex(index);
@@ -627,6 +557,8 @@ namespace FoodPop
                 for (int i = 1; i < FoodValues.Length; i++)
                 {
                     FoodType type = FoodValues[i];
+                    if (!FoodTypePicker.BelongsToMap(type, level.levelNumber >= 31))
+                        continue;
                     bool selected = selectedFoods.Contains(type);
                     using (new EditorGUI.DisabledScope(!selected && selectedFoods.Count >= IngredientOrder.MaxIngredients))
                     {
@@ -637,8 +569,8 @@ namespace FoodPop
             EditorGUILayout.EndVertical();
         }
 
-        // EN: Draws the group's dish: a prefab preview and a dropdown of every scanned dish prefab; picking one copies its ingredients into the group.
-        // VI: Vẽ món của nhóm: ảnh xem trước prefab và danh sách chọn mọi prefab món quét được; chọn một prefab sẽ chép nguyên liệu của nó vào nhóm.
+        // EN: Draws dish choices whose ingredients all belong to the level's map; choosing one copies its recipe.
+        // VI: Vẽ lựa chọn món có toàn bộ nguyên liệu thuộc map của level; chọn món sẽ chép công thức.
         private void DrawGroupDish(SerializedProperty group)
         {
             FinalFoodView dish = group.FindPropertyRelative("dish").objectReferenceValue as FinalFoodView;
@@ -658,6 +590,8 @@ namespace FoodPop
                 GenericMenu menu = new GenericMenu();
                 foreach (FinalFoodView prefab in GetDishPrefabs())
                 {
+                    if (!prefab.GetIngredients().TrueForAll(type => FoodTypePicker.BelongsToMap(type, level.levelNumber >= 31)))
+                        continue;
                     FinalFoodView option = prefab;
                     menu.AddItem(new GUIContent($"{prefab.name}  ({string.Join(" + ", prefab.GetIngredients())})"), prefab == dish, () => { pendingAction = () => ApplyDishPrefab(groupPath, option); Repaint(); });
                 }
@@ -668,6 +602,24 @@ namespace FoodPop
             EditorGUILayout.LabelField(dish != null ? "Prefab món khớp nguyên liệu" : "Chưa có prefab món khớp nguyên liệu (thẻ order không có hình)", EditorStyles.miniLabel);
             EditorGUILayout.EndVertical();
             EditorGUILayout.EndHorizontal();
+        }
+
+        // EN: Returns (and caches) every prefab under Assets/HotPot whose root has FinalFoodView, sorted by name; the cache resets when the project changes.
+        // VI: Trả về (và cache) mọi prefab trong Assets/HotPot có FinalFoodView ở gốc, sắp theo tên; cache được xóa khi project thay đổi.
+        private List<FinalFoodView> GetDishPrefabs()
+        {
+            if (dishPrefabs != null)
+                return dishPrefabs;
+            dishPrefabs = new List<FinalFoodView>();
+            foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { DishPrefabFolder }))
+            {
+                GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                FinalFoodView view = asset != null ? asset.GetComponent<FinalFoodView>() : null;
+                if (view != null)
+                    dishPrefabs.Add(view);
+            }
+            dishPrefabs.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+            return dishPrefabs;
         }
 
         // EN: Copies the prefab's ingredients (recipe order) into the group and links the prefab as its dish.
@@ -717,17 +669,6 @@ namespace FoodPop
             return icon;
         }
 
-        // EN: Follows another selected source asset, asking before discarding an edited draft.
-        // VI: Chuyển theo asset nguồn được chọn, hỏi trước khi bỏ bản nháp đang chỉnh.
-        private void OnSelectionChange()
-        {
-            if (Selection.activeObject is LevelConfig selected && selected != sourceLevel)
-            {
-                SetLevel(selected);
-                Repaint();
-            }
-        }
-
         // EN: Adds or removes one ingredient while preserving the order of all other selected entries, then re-links the group to the dish prefab with the same ingredient list.
         // VI: Thêm hoặc bỏ một nguyên liệu, giữ thứ tự các mục đã chọn còn lại, rồi nối lại nhóm với prefab món có cùng danh sách nguyên liệu.
         private void SetIngredientSelection(string path, FoodType type, bool selected)
@@ -745,6 +686,19 @@ namespace FoodPop
                 values.GetArrayElementAtIndex(values.arraySize - 1).intValue = (int)type;
             }
             LinkMatchingDish(values);
+        }
+
+        // EN: Sets the group's dish to the first scanned prefab whose ingredient list equals the group's (any order), or clears it when none matches.
+        // VI: Gán món của nhóm bằng prefab quét được đầu tiên có danh sách nguyên liệu bằng của nhóm (thứ tự bất kỳ), hoặc xóa khi không có prefab khớp.
+        private void LinkMatchingDish(SerializedProperty values)
+        {
+            List<FoodType> ingredients = new List<FoodType>(values.arraySize);
+            for (int i = 0; i < values.arraySize; i++) ingredients.Add((FoodType)values.GetArrayElementAtIndex(i).intValue);
+            FinalFoodView match = null;
+            foreach (FinalFoodView prefab in GetDishPrefabs())
+                if (prefab.Matches(ingredients)) { match = prefab; break; }
+            string groupPath = values.propertyPath.Substring(0, values.propertyPath.LastIndexOf('.'));
+            serialized.FindProperty(groupPath + ".dish").objectReferenceValue = match;
         }
 
         // EN: Appends an empty ingredient group (no dish prefab) to the current customer's order.
@@ -990,8 +944,8 @@ namespace FoodPop
                 $"Ô cột {coveredColumn + 1} hàng {coveredRow + 1} sẽ bị xoá để nhường chỗ cho đĩa đôi. Tiếp tục?", "Xoá và đặt", "Huỷ");
         }
 
-        // EN: Draws an identical compact ingredient card for either half with an icon, explicit quantity label and full-width food selector.
-        // VI: Vẽ thẻ nguyên liệu gọn giống nhau cho mỗi nửa, gồm icon, nhãn số lượng rõ ràng và ô chọn nguyên liệu rộng toàn thẻ.
+        // EN: Draws a compact portion card with an icon, quantity and map-filtered ingredient selector.
+        // VI: Vẽ thẻ phần nguyên liệu gọn với icon, số lượng và bộ chọn nguyên liệu theo map.
         private void DrawVerticalPortion(Rect area, SerializedProperty cell, bool second)
         {
             GUI.Box(area, GUIContent.none, EditorStyles.helpBox);
@@ -1008,7 +962,7 @@ namespace FoodPop
             EditorGUIUtility.labelWidth = 54f;
             count.intValue = Mathf.Max(1, EditorGUI.IntField(new Rect(textX, content.y + 24f, textWidth, LineHeight), "Số lượng", count.intValue));
             EditorGUIUtility.labelWidth = oldLabelWidth;
-            type.enumValueIndex = EditorGUI.Popup(new Rect(content.x, content.yMax - LineHeight, content.width, LineHeight), type.enumValueIndex, FoodNames);
+            FoodTypePicker.Draw(new Rect(content.x, content.yMax - LineHeight, content.width, LineHeight), type, level.levelNumber >= 31);
         }
 
         // EN: Draws an ingredient icon centred at the top of the panel with the frozen (blockValue > 0) and hidden marks; returns the y just below it.
@@ -1107,11 +1061,11 @@ namespace FoodPop
             EditorGUIUtility.labelWidth = oldLabelWidth;
         }
 
-        // EN: Draws one portion's ingredient popup and quantity field on the next two lines of the panel.
-        // VI: Vẽ ô chọn nguyên liệu và ô số lượng của một phần trên hai dòng kế tiếp của khung.
-        private static void DrawPortionFields(Rect area, ref float y, SerializedProperty type, SerializedProperty count)
+        // EN: Draws a map-filtered ingredient popup and quantity on the next two panel lines.
+        // VI: Vẽ ô chọn nguyên liệu theo map và số lượng trên hai dòng kế tiếp của khung.
+        private void DrawPortionFields(Rect area, ref float y, SerializedProperty type, SerializedProperty count)
         {
-            type.enumValueIndex = EditorGUI.Popup(NextLine(area, ref y), type.enumValueIndex, FoodNames);
+            FoodTypePicker.Draw(NextLine(area, ref y), type, level.levelNumber >= 31);
             count.intValue = Mathf.Max(1, EditorGUI.IntField(NextLine(area, ref y), count.intValue));
         }
 
@@ -1156,57 +1110,6 @@ namespace FoodPop
             return false;
         }
 
-        // EN: Refills singles and both halves of doubles from order totals on the isolated draft, preserving double layouts and shared states.
-        // VI: Điền lại đĩa đơn và cả hai nửa đĩa đôi theo tổng order trên bản nháp độc lập, giữ bố cục và trạng thái chung của đĩa đôi.
-        private void FillBoardFromOrders()
-        {
-            serialized.ApplyModifiedProperties();
-            bool filled = LevelBoardOrderFiller.TryFill(level, CountOrderedFoods(), out string message);
-            if (!string.IsNullOrEmpty(message))
-                EditorUtility.DisplayDialog(filled ? "Đã điền bảng" : "Không điền được bảng", message, "OK");
-        }
-
-        // EN: Sums the ingredient requirements of every customer in the shared queue.
-        // VI: Cộng nguyên liệu order của mọi khách trong hàng chung.
-        private int[] CountOrderedFoods()
-        {
-            int[] totals = new int[FoodNames.Length];
-            AddOrderTotals(level.GetCustomerQueue(), totals);
-            return totals;
-        }
-
-        // EN: Counts every ingredient of every order group, retaining quantities.
-        // VI: Đếm mọi nguyên liệu của mọi nhóm order, giữ nguyên số lượng.
-        private static void AddOrderTotals(List<CustomerOrder> queue, int[] totals)
-        {
-            if (queue == null) return;
-            foreach (CustomerOrder order in queue)
-            {
-                if (order?.ingredientOrders == null) continue;
-                foreach (IngredientOrder group in order.ingredientOrders)
-                    foreach (FoodType ingredient in group.ingredients)
-                    {
-                        int type = Array.IndexOf(FoodValues, ingredient);
-                        if (type > 0 && type < totals.Length) totals[type]++;
-                    }
-            }
-        }
-
-        // EN: Clears board dishes and link chains together, with Undo on the isolated draft.
-        // VI: Xóa đĩa trên bảng và chuỗi nối cùng lúc, có Undo trên bản nháp độc lập.
-        private void ClearBoard()
-        {
-            serialized.ApplyModifiedProperties();
-            Undo.RecordObject(level, "Xoá bảng nguyên liệu");
-            level.dishLinks?.Clear();
-            foreach (BoardColumn column in level.ingredientBoard)
-            {
-                foreach (OrderFood cell in column.foods)
-                    cell.Clear();
-            }
-            EditorUtility.SetDirty(level);
-        }
-
         // ---------------------------------------------------------------- Validation
 
         // EN: Table comparing, per food, the total required by all orders with the total raw count on the board.
@@ -1235,6 +1138,32 @@ namespace FoodPop
             }
             if (!any)
                 EditorGUILayout.LabelField("Chưa có order hay nguyên liệu nào.", EditorStyles.miniLabel);
+        }
+
+        // EN: Sums the ingredient requirements of every customer in the shared queue.
+        // VI: Cộng nguyên liệu order của mọi khách trong hàng chung.
+        private int[] CountOrderedFoods()
+        {
+            int[] totals = new int[FoodNames.Length];
+            AddOrderTotals(level.GetCustomerQueue(), totals);
+            return totals;
+        }
+
+        // EN: Counts every ingredient of every order group, retaining quantities.
+        // VI: Đếm mọi nguyên liệu của mọi nhóm order, giữ nguyên số lượng.
+        private static void AddOrderTotals(List<CustomerOrder> queue, int[] totals)
+        {
+            if (queue == null) return;
+            foreach (CustomerOrder order in queue)
+            {
+                if (order?.ingredientOrders == null) continue;
+                foreach (IngredientOrder group in order.ingredientOrders)
+                    foreach (FoodType ingredient in group.ingredients)
+                    {
+                        int type = Array.IndexOf(FoodValues, ingredient);
+                        if (type > 0 && type < totals.Length) totals[type]++;
+                    }
+            }
         }
 
         // EN: Sums board foods by enum index while resolving their stable numeric IDs.
@@ -1280,11 +1209,90 @@ namespace FoodPop
             Repaint();
         }
 
-        // EN: Drops the dish-prefab cache so prefabs added, removed or edited in the project show up in the picker.
-        // VI: Xóa cache prefab món để prefab vừa thêm, xóa hoặc sửa trong project hiện trong bộ chọn.
-        private void OnProjectChange()
+        // EN: Commits the draft to its source only on an explicit save and saves only that asset.
+        // VI: Chỉ ghi bản nháp vào nguồn khi lưu rõ ràng và chỉ lưu asset đó.
+        private void SaveDraft()
+        {
+            if (sourceLevel == null || level == null)
+                return;
+            serialized?.ApplyModifiedProperties();
+            string sourceName = sourceLevel.name;
+            HideFlags sourceFlags = sourceLevel.hideFlags;
+            EditorUtility.CopySerialized(level, sourceLevel);
+            sourceLevel.name = sourceName;
+            sourceLevel.hideFlags = sourceFlags;
+            EditorUtility.SetDirty(sourceLevel);
+            AssetDatabase.SaveAssetIfDirty(sourceLevel);
+            savedDraftJson = EditorJsonUtility.ToJson(level);
+            RefreshDraftStatus();
+            ShowNotification(new GUIContent("Đã lưu level"));
+        }
+
+        // EN: Refreshes serialized draft fields and repaint after Undo/Redo, including when the draft remains dirty.
+        // VI: Làm mới field tuần tự hóa và vẽ lại sau Undo/Redo, kể cả khi bản nháp vẫn có thay đổi chưa lưu.
+        private void OnDraftUndoRedo()
+        {
+            serialized?.Update();
+            RefreshDraftStatus();
+            Repaint();
+        }
+
+        // EN: Rescans dish prefabs and re-links every ingredient group of every customer queue in the draft to the prefab with the same ingredient list (or clears it), then reports how many groups matched; the asset changes only after Save.
+        // VI: Quét lại prefab món và nối lại mọi nhóm nguyên liệu của mọi hàng khách trong bản nháp với prefab có cùng danh sách nguyên liệu (hoặc xoá nếu không có), rồi báo số nhóm khớp; asset chỉ đổi sau khi bấm Lưu.
+        private void UpdateFoodPrefabs()
         {
             dishPrefabs = null;
+            int matched = 0;
+            List<string> missing = new List<string>();
+            foreach (string queuePath in new[] { "customerQueue", "leftQueue", "rightQueue" })
+            {
+                SerializedProperty queue = serialized.FindProperty(queuePath);
+                if (queue == null || !queue.isArray)
+                    continue;
+                for (int c = 0; c < queue.arraySize; c++)
+                {
+                    SerializedProperty groups = queue.GetArrayElementAtIndex(c).FindPropertyRelative("ingredientOrders");
+                    for (int g = 0; groups != null && g < groups.arraySize; g++)
+                    {
+                        SerializedProperty group = groups.GetArrayElementAtIndex(g);
+                        LinkMatchingDish(group.FindPropertyRelative("ingredients"));
+                        if (group.FindPropertyRelative("dish").objectReferenceValue != null)
+                            matched++;
+                        else
+                            missing.Add($"{queuePath} · khách {c + 1} · nhóm {g + 1}");
+                    }
+                }
+            }
+            string message = $"Đã gán prefab món cho {matched} nhóm.";
+            if (missing.Count > 0)
+                message += $"\n{missing.Count} nhóm chưa có prefab khớp:\n" + string.Join("\n", missing.GetRange(0, Mathf.Min(15, missing.Count))) + (missing.Count > 15 ? "\n…" : string.Empty);
+            message += "\n\nBấm Lưu để ghi vào asset.";
+            EditorUtility.DisplayDialog("UpdateFoodPrefab", message, "OK");
+        }
+
+        // EN: Refills singles and both halves of doubles from order totals on the isolated draft, preserving double layouts and shared states.
+        // VI: Điền lại đĩa đơn và cả hai nửa đĩa đôi theo tổng order trên bản nháp độc lập, giữ bố cục và trạng thái chung của đĩa đôi.
+        private void FillBoardFromOrders()
+        {
+            serialized.ApplyModifiedProperties();
+            bool filled = LevelBoardOrderFiller.TryFill(level, CountOrderedFoods(), out string message);
+            if (!string.IsNullOrEmpty(message))
+                EditorUtility.DisplayDialog(filled ? "Đã điền bảng" : "Không điền được bảng", message, "OK");
+        }
+
+        // EN: Clears board dishes and link chains together, with Undo on the isolated draft.
+        // VI: Xóa đĩa trên bảng và chuỗi nối cùng lúc, có Undo trên bản nháp độc lập.
+        private void ClearBoard()
+        {
+            serialized.ApplyModifiedProperties();
+            Undo.RecordObject(level, "Xoá bảng nguyên liệu");
+            level.dishLinks?.Clear();
+            foreach (BoardColumn column in level.ingredientBoard)
+            {
+                foreach (OrderFood cell in column.foods)
+                    cell.Clear();
+            }
+            EditorUtility.SetDirty(level);
         }
 
         // EN: Clears one cell back to an empty single dish (with Undo).

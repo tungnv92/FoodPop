@@ -9,17 +9,8 @@ namespace FoodPop
         private const float PreviewSize = 64f;
         private const float Padding = 4f;
 
-        // EN: Reserves sprite previews, sounds, debris and the skip-preparation toggle.
-        // VI: Dành chỗ xem ảnh, âm thanh, vụn và ô "không cần sơ chế" riêng từng nguyên liệu.
-        public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
-        {
-            float line = EditorGUIUtility.singleLineHeight + Padding;
-            float variants = EditorGUI.GetPropertyHeight(property.FindPropertyRelative("chopSoundVariants"), true) + Padding;
-            return EditorGUIUtility.singleLineHeight + (PreviewSize + Padding) * 2f + Padding + line * 3f + variants;
-        }
-
-        // EN: Draws per-ingredient images, sound, debris and the skip-preparation toggle with serialized Undo support.
-        // VI: Vẽ ảnh, âm thanh, vụn và ô "không cần sơ chế" riêng từng nguyên liệu với hỗ trợ Undo.
+        // EN: Draws map-filtered ingredient choices and preparation artwork/settings with serialized Undo support.
+        // VI: Vẽ lựa chọn nguyên liệu theo map và ảnh/thiết lập sơ chế với hỗ trợ Undo.
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
             EditorGUI.BeginProperty(position, label, property);
@@ -28,7 +19,7 @@ namespace FoodPop
 
             float typeWidth = position.width * 0.6f;
             Rect typeRect = new Rect(position.x, position.y, typeWidth - Padding, EditorGUIUtility.singleLineHeight);
-            EditorGUI.PropertyField(typeRect, property.FindPropertyRelative("foodType"), GUIContent.none);
+            FoodTypePicker.Draw(typeRect, property.FindPropertyRelative("foodType"), property.serializedObject.FindProperty("isMap2").boolValue);
             Rect categoryRect = new Rect(position.x + typeWidth, position.y, position.width - typeWidth, EditorGUIUtility.singleLineHeight);
             EditorGUI.PropertyField(categoryRect, property.FindPropertyRelative("category"), GUIContent.none);
             Rect row = new Rect(position.x, typeRect.yMax + Padding, position.width, PreviewSize);
@@ -42,6 +33,12 @@ namespace FoodPop
             Rect variantsRect = new Rect(line.x, line.y, line.width, EditorGUI.GetPropertyHeight(variants, true));
             EditorGUI.PropertyField(variantsRect, variants, new GUIContent("Biến thể tiếng chặt"), true);
             line.y = variantsRect.yMax + Padding;
+            SerializedProperty times = property.FindPropertyRelative("chopSoundTimes");
+            Rect timesRect = new Rect(line.x, line.y, line.width, EditorGUI.GetPropertyHeight(times, true));
+            EditorGUI.PropertyField(timesRect, times, new GUIContent("Thời điểm phát (giây)"), true);
+            line.y = timesRect.yMax + Padding;
+            DrawLabeledField(line, property.FindPropertyRelative("serveSound"), "Tiếng tới khay");
+            line.y += EditorGUIUtility.singleLineHeight + Padding;
             DrawLabeledField(line, property.FindPropertyRelative("chopDebris"), "Vụn khi chặt");
             line.y += EditorGUIUtility.singleLineHeight + Padding;
             DrawLabeledField(line, property.FindPropertyRelative("skipPreparation"), "Không cần sơ chế");
@@ -50,14 +47,14 @@ namespace FoodPop
             EditorGUI.EndProperty();
         }
 
-        // EN: Draws a short label followed by an object field on one line.
-        // VI: Vẽ nhãn ngắn và ô chọn object trên cùng một dòng.
-        private static void DrawLabeledField(Rect line, SerializedProperty field, string label)
+        // EN: Reserves sprite previews, sounds, sound times, debris and the skip-preparation toggle.
+        // VI: Dành chỗ xem ảnh, âm thanh, thời điểm phát, vụn và ô "không cần sơ chế" riêng từng nguyên liệu.
+        public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
-            Rect labelRect = new Rect(line.x, line.y, PreviewSize + Padding + 40f, line.height);
-            EditorGUI.LabelField(labelRect, label);
-            Rect fieldRect = new Rect(labelRect.xMax, line.y, Mathf.Max(0f, line.width - labelRect.width), line.height);
-            EditorGUI.PropertyField(fieldRect, field, GUIContent.none);
+            float line = EditorGUIUtility.singleLineHeight + Padding;
+            float variants = EditorGUI.GetPropertyHeight(property.FindPropertyRelative("chopSoundVariants"), true) + Padding;
+            float times = EditorGUI.GetPropertyHeight(property.FindPropertyRelative("chopSoundTimes"), true) + Padding;
+            return EditorGUIUtility.singleLineHeight + (PreviewSize + Padding) * 2f + Padding + line * 4f + variants + times;
         }
 
         // EN: Shows a processing-state label, sprite picker and matching preview on one row.
@@ -90,6 +87,16 @@ namespace FoodPop
                 GUI.DrawTexture(new Rect(rect.x + Padding, rect.y + Padding, rect.width - Padding * 2f, rect.height - Padding * 2f), preview, ScaleMode.ScaleToFit, true);
             if (AssetPreview.IsLoadingAssetPreview(sprite.GetInstanceID()))
                 HandleUtility.Repaint();
+        }
+
+        // EN: Draws a short label followed by an object field on one line.
+        // VI: Vẽ nhãn ngắn và ô chọn object trên cùng một dòng.
+        private static void DrawLabeledField(Rect line, SerializedProperty field, string label)
+        {
+            Rect labelRect = new Rect(line.x, line.y, PreviewSize + Padding + 40f, line.height);
+            EditorGUI.LabelField(labelRect, label);
+            Rect fieldRect = new Rect(labelRect.xMax, line.y, Mathf.Max(0f, line.width - labelRect.width), line.height);
+            EditorGUI.PropertyField(fieldRect, field, GUIContent.none);
         }
     }
 }
