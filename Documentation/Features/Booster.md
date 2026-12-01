@@ -36,7 +36,7 @@ Play Mode HotPotDemo: cả bốn booster phát âm, đỉnh 0.29–0.31, console
 ## Số lượt, khóa level và BoosterConfig
 - `Booster.boosterType` (`ResourceType`, khác `Booster.Type`) đọc số lượt qua `GetResourceValue`; còn lượt hiện `objNumber`/`txtNumber`, hết hiện `objPlus`. Đăng ký `RegisterResourceChange` trong `OnEnable`.
 - `BoosterConfig` mỗi entry: `type`, `price` (hiện 900), `unlockLevel`, `unlockGift` (2), `boosterName`, `boosterInfo`. API `GetName`, `GetInfo`, `GetPrice`, `GetUnlockLevel`, `IsLocked`, `GetUnlockGift`, `GetShortDes`. Đọc qua `IngameConfig.Instance.Boosters`.
-- Mở khóa: PickupHand, CleanBrush, AutoComplete level 1; Shuffle level 5. `BoosterController` nghe `LevelController.LevelLoaded` → `RefreshLock(levelNumber)` bật `objLock` (chữ "Lv N") hoặc `objUnlock`.
+- Mở khóa (01/12/2026): PickupHand level 5, CleanBrush level 9, Shuffle level 12, AutoComplete level 14. `BoosterController` nghe `LevelController.LevelLoaded` → `RefreshLock(levelNumber)` bật `objLock` (chữ "Lv N") hoặc `objUnlock`.
 - Nội dung hiển thị tiếng Anh, gọi mọi thứ là **plate**. `shortDes`:
 
 | ShortDesType | Nội dung |
